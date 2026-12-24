@@ -20,7 +20,7 @@ $destrancar = in_array('--destrancar', $argv, true);
 $raiz = rtrim((string) cfg('pasta_site'), '/');
 if (!is_dir($raiz)) { fwrite(STDERR, "Pasta do site não encontrada: $raiz\n"); exit(2); }
 
-$livres = [$raiz . '/conteudo.json', $raiz . '/uploads/obras'];
+$livres = [$raiz . '/conteudo.json', $raiz . '/uploads/obras', $raiz . '/uploads/instagram'];
 $eLivre = static function (string $c) use ($livres): bool {
     foreach ($livres as $l) if ($c === $l || str_starts_with($c, $l . '/')) return true;
     return false;

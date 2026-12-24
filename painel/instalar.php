@@ -193,6 +193,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             Banco::q('INSERT INTO usuarios (nome, usuario, senha_hash, criado_em) VALUES (?, ?, ?, ?)', [$nome, $usuario, Seguranca::hashSenha($senha), Banco::agora()]);
             Registro::acao('admin_criado', 'Usuário: ' . $usuario . ' (instalação)', Banco::idInserido());
         }
+        Banco::migrar(); // perguntas do site e versão do banco
         foreach (Conteudo::TEXTOS as $k => $def) Conteudo::salvarTexto($k, $def[3]);
         Conteudo::publicar();
         Integridade::gerarManifesto();

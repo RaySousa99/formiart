@@ -51,6 +51,18 @@
 | Ações sensíveis | Trocar senha, desativar 2FA e aprovar arquivos pedem a senha de novo; trocar a senha derruba as outras sessões |
 | Instalador | Exige token, cria no máximo 2 contas e se trava para sempre |
 
+## Privacidade de fotos e clientes
+
+| O quê | Como |
+|---|---|
+| Fotos que não estão no site | Ficam em `app/dados/fotos/` (fora da pasta pública). O painel mostra por `painel/foto.php`, que exige login. Só existe cópia pública enquanto a foto está em uso; tirou do site, a cópia some |
+| Dados escondidos nas fotos | O navegador recria a imagem e o servidor recria de novo com GD: somem GPS, dados da câmera e qualquer código escondido |
+| Dados de clientes | Nome, telefone, endereço, mensagem e anotações dos pedidos ficam **cifrados** no banco (sodium, ou AES-256-GCM, ou HMAC-SHA256 se o PHP não tiver nenhum dos dois) |
+| Planilha de pedidos | Só baixa com a senha digitada de novo; fica registrado quem baixou |
+| Token do Instagram | Cifrado no banco, nunca aparece na tela nem no site; trocar exige a senha |
+| Foto temporária do Instagram | JPEG com nome aleatório em `uploads/instagram/`, apagado logo depois de postar |
+| Testes no computador | `servidor-local.php` bloqueia `app/`, arquivos ocultos e internos, como o `.htaccess` faz na Hostinger |
+
 ## Testado antes de entregar
 
 Instalação, login, bloqueio por tentativas, CSRF, origem falsa, injeção de SQL, 2FA (código errado, reuso, recuperação), cookie roubado, troca de senha derrubando sessões, upload de PHP disfarçado, foto com código escondido, XSS em títulos e pedidos, validação de contatos, API (método, origem, tamanho, robôs, limite por IP), exportação CSV e detecção de arquivos alterados e de manifesto adulterado. Depois: robôs de IA e automação barrados (instalação, painel, API), navegador controlado por programa recusado, prova adulterada / reutilizada / errada / sem clique recusada, PUT e DELETE recusados, arquivos trancados recusando edição, criação e exclusão.

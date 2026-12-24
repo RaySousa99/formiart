@@ -90,8 +90,12 @@ final class Seguranca
     public static function ip(): string
     {
         // Na Hostinger o IP real vem em REMOTE_ADDR. Não confiamos em X-Forwarded-For (pode ser falsificado).
-        $ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
-        return filter_var($ip, FILTER_VALIDATE_IP) ? $ip : '0.0.0.0';
+        $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+        if (!filter_var($ip, FILTER_VALIDATE_IP)) return '0.0.0.0';
+        // Mostra o formato comum: ::1 é o 127.0.0.1 do IPv6; ::ffff:1.2.3.4 é um IPv4 escrito em IPv6
+        if ($ip === '::1') return '127.0.0.1';
+        if (preg_match('/^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i', $ip, $m)) return $m[1];
+        return $ip;
     }
 
     /** IP transformado em código irreversível (guardamos isso, não o IP, nos pedidos). */
@@ -123,28 +127,100 @@ final class Seguranca
     }
 
     // ---------- Criptografia ----------
+    // Usa o melhor que o PHP tiver: sodium → OpenSSL (AES-256-GCM) → HMAC-SHA256 (sempre disponível).
+    // Cada texto cifrado leva um prefixo com o método, então trocar de servidor não quebra nada.
     private static function chave(): string
     {
         $chave = base64_decode((string) cfg('chave_app'), true);
-        if ($chave === false || strlen($chave) !== SODIUM_CRYPTO_SECRETBOX_KEYBYTES) {
+        if ($chave === false || strlen($chave) !== 32) {
             throw new RuntimeException('chave_app inválida no config.php (precisa ter 32 bytes em base64).');
         }
         return $chave;
     }
 
+    private static function subchave(string $uso): string
+    {
+        return hash_hmac('sha256', 'formiart|' . $uso, self::chave(), true);
+    }
+
+    /** Só para testes: força um método de cifra. */
+    public static ?string $forcarMetodo = null;
+
+    public static function metodoCifra(): string
+    {
+        if (self::$forcarMetodo) return self::$forcarMetodo;
+        if (function_exists('sodium_crypto_secretbox')) return 'sodium';
+        if (function_exists('openssl_encrypt') && in_array('aes-256-gcm', openssl_get_cipher_methods(), true)) return 'openssl';
+        return 'hmac';
+    }
+
     public static function cifrar(string $texto): string
     {
-        $nonce = random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
-        return base64_encode($nonce . sodium_crypto_secretbox($texto, $nonce, self::chave()));
+        switch (self::metodoCifra()) {
+            case 'sodium':
+                $nonce = random_bytes(24);
+                return 's1:' . base64_encode($nonce . sodium_crypto_secretbox($texto, $nonce, self::subchave('cifra')));
+            case 'openssl':
+                $iv = random_bytes(12);
+                $tag = '';
+                $c = openssl_encrypt($texto, 'aes-256-gcm', self::subchave('cifra'), OPENSSL_RAW_DATA, $iv, $tag, 'formiart', 16);
+                return 'o1:' . base64_encode($iv . $tag . $c);
+            default:
+                $iv = random_bytes(16);
+                $c = $texto ^ self::fluxo($iv, strlen($texto));
+                $mac = hash_hmac('sha256', $iv . $c, self::subchave('mac'), true);
+                return 'h1:' . base64_encode($iv . $mac . $c);
+        }
     }
 
     public static function decifrar(string $cifrado): ?string
     {
-        $bruto = base64_decode($cifrado, true);
-        if ($bruto === false || strlen($bruto) <= SODIUM_CRYPTO_SECRETBOX_NONCEBYTES) return null;
-        $nonce = substr($bruto, 0, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
-        $texto = sodium_crypto_secretbox_open(substr($bruto, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES), $nonce, self::chave());
-        return $texto === false ? null : $texto;
+        $prefixo = substr($cifrado, 0, 3);
+        $bruto = base64_decode(in_array($prefixo, ['s1:', 'o1:', 'h1:'], true) ? substr($cifrado, 3) : $cifrado, true);
+        if ($bruto === false) return null;
+        try {
+            if ($prefixo === 'h1:') {
+                if (strlen($bruto) < 48) return null;
+                [$iv, $mac, $c] = [substr($bruto, 0, 16), substr($bruto, 16, 32), substr($bruto, 48)];
+                if (!hash_equals(hash_hmac('sha256', $iv . $c, self::subchave('mac'), true), $mac)) return null;
+                return $c ^ self::fluxo($iv, strlen($c));
+            }
+            if ($prefixo === 'o1:') {
+                if (!function_exists('openssl_decrypt') || strlen($bruto) < 28) return null;
+                $t = openssl_decrypt(substr($bruto, 28), 'aes-256-gcm', self::subchave('cifra'), OPENSSL_RAW_DATA, substr($bruto, 0, 12), substr($bruto, 12, 16), 'formiart');
+                return $t === false ? null : $t;
+            }
+            if (!function_exists('sodium_crypto_secretbox_open') || strlen($bruto) <= 24) return null;
+            // s1: usa a subchave; sem prefixo = formato antigo (chave direta)
+            $chave = $prefixo === 's1:' ? self::subchave('cifra') : self::chave();
+            $t = sodium_crypto_secretbox_open(substr($bruto, 24), substr($bruto, 0, 24), $chave);
+            return $t === false ? null : $t;
+        } catch (Throwable $e) {
+            return null;
+        }
+    }
+
+    /** Fluxo pseudoaleatório HMAC-SHA256 em modo contador (só para o método de reserva). */
+    private static function fluxo(string $iv, int $tamanho): string
+    {
+        $saida = '';
+        $k = self::subchave('fluxo');
+        for ($i = 0; strlen($saida) < $tamanho; $i++) $saida .= hash_hmac('sha256', $iv . pack('N', $i), $k, true);
+        return substr($saida, 0, $tamanho);
+    }
+
+    /** Cifra dados de clientes. Texto vazio continua vazio. */
+    public static function cifrarDado(string $texto): string
+    {
+        return $texto === '' ? '' : 'c:' . self::cifrar($texto);
+    }
+
+    /** Decifra o que cifrarDado() gerou; texto antigo (sem cifra) volta como está. */
+    public static function decifrarDado(?string $valor): string
+    {
+        $valor = (string) $valor;
+        if (!str_starts_with($valor, 'c:')) return $valor;
+        return self::decifrar(substr($valor, 2)) ?? '[não foi possível ler]';
     }
 
     // ---------- Senhas ----------

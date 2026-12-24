@@ -71,6 +71,18 @@ final class Autenticacao
         return $u;
     }
 
+    /** Pede a senha de novo antes de ações sensíveis (com limite de tentativas). */
+    public static function confirmarSenha(array $u, string $senha): bool
+    {
+        $chave = 'reconfirmar:' . (int) $u['id'];
+        if (Seguranca::contarTentativas($chave, 15) >= 5) throw new InvalidArgumentException('Muitas senhas erradas. Espere 15 minutos.');
+        $fresco = Banco::um('SELECT senha_hash FROM usuarios WHERE id = ?', [(int) $u['id']]);
+        if ($fresco && password_verify($senha, (string) $fresco['senha_hash'])) return true;
+        Seguranca::registrarTentativa($chave);
+        Registro::acao('senha_reconfirmacao_falhou', '', (int) $u['id']);
+        return false;
+    }
+
     private static function marcaNavegador(): string
     {
         return hash('sha256', (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''));

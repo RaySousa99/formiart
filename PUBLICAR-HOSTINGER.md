@@ -62,6 +62,10 @@ Não envie para o servidor: `README.md`, `PUBLICAR-HOSTINGER.md`, `SEGURANCA.md`
    ```
 4. hPanel › **Avançado › Configuração do PHP**: em *disable_functions* coloque `exec,shell_exec,system,passthru,proc_open,popen,pcntl_exec` (o painel não usa nenhuma delas).
 
+## 5b. Instagram (opcional)
+
+No painel, **Fotos › Instagram**: cole o ID da conta profissional, o token de longa duração e o endereço do site com https. O passo a passo está na própria tela. O token vence em cerca de 60 dias.
+
 ## 6. Conferir
 
 - [ ] `http://` redireciona para `https://`

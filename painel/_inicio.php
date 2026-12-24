@@ -24,6 +24,8 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD', 'POST'], true
     exit('Método não permitido.');
 }
 Seguranca::cabecalhosPainel();
+// Atualiza o banco de versões antigas do painel (só faz algo uma vez por versão)
+if (is_file(FORMI_APP . '/dados/instalado.lock')) Banco::migrar();
 Autenticacao::iniciarSessao();
 
 /** Mensagem que aparece uma vez na próxima tela. */
@@ -35,7 +37,7 @@ function avisar(string $texto, string $tipo = 'ok'): void
 function redirecionar(string $pagina): never
 {
     // Só páginas internas do painel
-    if (!preg_match('/^[a-z0-9\-]+\.php(\?[a-z0-9=&_\-]*)?$/i', $pagina)) $pagina = 'index.php';
+    if (!preg_match('/^[a-z0-9\-]+\.php(\?[a-z0-9=&_\-]*)?(#[a-z0-9\-]+)?$/i', $pagina)) $pagina = 'index.php';
     header('Location: ' . $pagina, true, 303);
     exit;
 }

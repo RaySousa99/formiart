@@ -70,6 +70,70 @@ final class Banco
         return date('Y-m-d H:i:s');
     }
 
+    private static function temColuna(string $tabela, string $coluna): bool
+    {
+        if (self::driver() === 'sqlite') {
+            foreach (self::todos('PRAGMA table_info(' . $tabela . ')') as $c) if ($c['name'] === $coluna) return true;
+            return false;
+        }
+        return (bool) self::um('SHOW COLUMNS FROM `' . $tabela . '` LIKE ?', [$coluna]);
+    }
+
+    /**
+     * Atualiza o banco de versões antigas do painel (roda sozinho, uma vez por versão).
+     * v2: biblioteca de fotos privada, lugares do site, pedidos cifrados, perguntas do site.
+     */
+    public static function migrar(): void
+    {
+        try {
+            $versao = (int) (self::valor("SELECT valor FROM ajustes WHERE chave = 'esquema'") ?? 0);
+        } catch (PDOException $e) {
+            $versao = 0; // tabela de ajustes ainda não existe
+        }
+        if ($versao >= 2) return;
+        self::instalarEsquema();
+        if (!self::temColuna('pedidos', 'nota')) {
+            self::pdo()->exec(self::driver() === 'sqlite' ? "ALTER TABLE pedidos ADD COLUMN nota TEXT NOT NULL DEFAULT ''" : 'ALTER TABLE pedidos ADD COLUMN nota TEXT NULL');
+        }
+        if (self::driver() === 'mysql') {
+            self::pdo()->exec('ALTER TABLE pedidos MODIFY nome VARCHAR(400) NOT NULL, MODIFY telefone VARCHAR(300) NOT NULL, MODIFY local VARCHAR(500) NOT NULL DEFAULT \'\'');
+        }
+        self::pdo()->beginTransaction();
+        try {
+            // Pedidos antigos passam a ser guardados cifrados
+            foreach (self::todos('SELECT id, nome, telefone, local, mensagem, nota FROM pedidos') as $p) {
+                $c = fn($v) => str_starts_with((string) $v, 'c:') ? (string) $v : Seguranca::cifrarDado((string) $v);
+                self::q('UPDATE pedidos SET nome = ?, telefone = ?, local = ?, mensagem = ?, nota = ? WHERE id = ?', [$c($p['nome']), $c($p['telefone']), $c($p['local']), $c($p['mensagem']), $c($p['nota'] ?? ''), $p['id']]);
+            }
+            // Obras e antes/depois antigos viram fotos da biblioteca
+            if (!(int) self::valor('SELECT COUNT(*) FROM fotos')) {
+                foreach (self::todos('SELECT * FROM obras ORDER BY ordem, id') as $o) {
+                    $id = Fotos::importarAntiga((string) $o['foto'], ['titulo' => $o['titulo'], 'categoria' => $o['categoria'], 'rotulo' => $o['rotulo'], 'na_galeria' => (int) $o['ativo'], 'destaque' => (int) $o['alta'], 'ordem' => (int) $o['ordem']]);
+                }
+                $cmp = self::um('SELECT * FROM comparacoes WHERE ativo = 1 ORDER BY id DESC LIMIT 1');
+                if ($cmp) {
+                    foreach (['antes' => $cmp['foto_antes'], 'depois' => $cmp['foto_depois']] as $lugar => $arq) {
+                        $id = Fotos::importarAntiga((string) $arq, ['titulo' => $cmp['titulo'] . ' (' . $lugar . ')', 'na_galeria' => 0]);
+                        if ($id) Fotos::definirLugar($lugar, $id);
+                    }
+                    Conteudo::salvarTexto('comparacao_titulo', (string) $cmp['titulo']);
+                }
+            }
+            // Perguntas: começa com as que já aparecem no site
+            if (!(int) self::valor('SELECT COUNT(*) FROM perguntas')) {
+                foreach (Conteudo::PERGUNTAS_SITE as $i => [$pg, $resp]) {
+                    self::q('INSERT INTO perguntas (pergunta, resposta, ordem, ativo) VALUES (?, ?, ?, 1)', [$pg, $resp, ($i + 1) * 10]);
+                }
+            }
+            self::q('DELETE FROM ajustes WHERE chave = ?', ['esquema']);
+            self::q('INSERT INTO ajustes (chave, valor, atualizado_em) VALUES (?, ?, ?)', ['esquema', '2', self::agora()]);
+            self::pdo()->commit();
+        } catch (Throwable $e) {
+            self::pdo()->rollBack();
+            throw $e;
+        }
+    }
+
     /** Cria as tabelas (usado só na instalação). */
     public static function instalarEsquema(): void
     {

@@ -73,10 +73,13 @@
         form.dataset.provado = '1';
         // setTimeout: se a prova já estava pronta, o envio original ainda está acontecendo
         // e o navegador ignoraria um segundo envio feito agora
+        // Se a pessoa clicou logo que a página abriu, espera um instante (o servidor recusa envios instantâneos)
+        var espera = Math.max(0, 900 - (Date.now() - inicio));
         setTimeout(function () {
+          form.querySelector('input[name="prova_sinais"]').value = sinais();
           if (form.requestSubmit) form.requestSubmit(quem && quem.form === form ? quem : undefined);
           else HTMLFormElement.prototype.submit.call(form);
-        }, 0);
+        }, espera);
       }, function (erro) {
         alert('Não foi possível confirmar o envio: ' + erro.message);
       });

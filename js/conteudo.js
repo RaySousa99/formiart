@@ -51,6 +51,27 @@
       if (site.renderFaq) site.renderFaq();
     }
 
+    // Fotos escolhidas no painel para cada lugar da página (Fotos › Lugares do site)
+    var lugares = c.lugares && typeof c.lugares === 'object' ? c.lugares : {};
+    document.querySelectorAll('[data-lugar]').forEach(function (caixa) {
+      var l = lugares[caixa.getAttribute('data-lugar')];
+      if (!l || !FOTO.test(l.foto || '')) return;
+      var img = document.createElement('img');
+      img.src = l.foto;
+      img.alt = txt(l.titulo, 120);
+      img.decoding = 'async';
+      img.loading = caixa.getAttribute('data-lugar') === 'topo' ? 'eager' : 'lazy';
+      if (caixa.classList.contains('bloco')) {
+        img.className = 'bloco__fundo';
+        img.alt = '';
+        caixa.classList.add('bloco--com-foto');
+        caixa.insertBefore(img, caixa.firstChild);
+      } else {
+        caixa.textContent = '';
+        caixa.appendChild(img);
+      }
+    });
+
     // Antes e depois
     var cmp = c.comparacao;
     if (cmp && FOTO.test(cmp.antes || '') && FOTO.test(cmp.depois || '')) {

@@ -32,18 +32,36 @@ topo('Textos e contatos', $u, 'textos');
 <p class="introducao">Mude o WhatsApp, o Instagram, a região e os textos do topo do site. Tudo é publicado ao salvar.</p>
 <?php foreach ($erros as $er): ?><div class="aviso aviso--erro" role="alert"><?= e($er) ?></div><?php endforeach; ?>
 
-<form method="post" class="cartao formulario">
+<?php
+$grupos = [
+    'Contatos' => ['Como o cliente fala com a Formi Art. Os botões de WhatsApp e Instagram do site usam estes dados.', ['whatsapp', 'whatsapp_exibicao', 'mensagem_padrao', 'instagram']],
+    'Topo do site' => ['A primeira coisa que o visitante lê.', ['hero_etiqueta', 'hero_descricao']],
+    'Atendimento' => ['Aparece na parte de contato.', ['regiao']],
+    'Antes e depois' => ['Texto que descreve as fotos do comparador (para quem usa leitor de tela).', ['comparacao_titulo']],
+];
+$zap = Conteudo::texto('whatsapp');
+?>
+<form method="post" class="formulario textos">
   <?= Seguranca::campoCsrf() ?>
-  <?php foreach (Conteudo::TEXTOS as $k => [$rotulo, $max, $tipo]):
-      $valor = $erros ? Seguranca::texto($_POST[$k] ?? '', $max) : Conteudo::texto($k); ?>
-    <label class="campo"><?= e($rotulo) ?>
-      <?php if ($tipo === 'paragrafo'): ?>
-        <textarea name="<?= e($k) ?>" maxlength="<?= (int) $max ?>" rows="3" required><?= e($valor) ?></textarea>
-      <?php else: ?>
-        <input name="<?= e($k) ?>" maxlength="<?= (int) $max ?>" value="<?= e($valor) ?>" required<?= $tipo === 'telefone' ? ' inputmode="numeric" pattern="55[0-9]{10,11}"' : '' ?>>
-      <?php endif; ?>
-    </label>
+  <?php foreach ($grupos as $titulo => [$explica, $chaves]): ?>
+  <section class="cartao formulario">
+    <h2><?= e($titulo) ?></h2>
+    <p class="dica"><?= e($explica) ?></p>
+    <?php foreach ($chaves as $k): [$rotulo, $max, $tipo] = Conteudo::TEXTOS[$k];
+        $valor = $erros ? Seguranca::texto($_POST[$k] ?? '', $max) : Conteudo::texto($k); ?>
+      <label class="campo"><?= e($rotulo) ?>
+        <?php if ($tipo === 'paragrafo'): ?>
+          <textarea name="<?= e($k) ?>" maxlength="<?= (int) $max ?>" rows="3" required><?= e($valor) ?></textarea>
+        <?php else: ?>
+          <input name="<?= e($k) ?>" maxlength="<?= (int) $max ?>" value="<?= e($valor) ?>" required<?= $tipo === 'telefone' ? ' inputmode="numeric" pattern="55[0-9]{10,11}"' : '' ?>>
+        <?php endif; ?>
+      </label>
+    <?php endforeach; ?>
+    <?php if ($titulo === 'Contatos'): ?>
+      <p class="acoes"><a class="link-acao" href="https://wa.me/<?= e($zap) ?>?text=<?= e(rawurlencode(Conteudo::texto('mensagem_padrao'))) ?>" target="_blank" rel="noopener noreferrer">Testar o link do WhatsApp</a><a class="link-acao" href="https://www.instagram.com/<?= e(Conteudo::texto('instagram')) ?>/" target="_blank" rel="noopener noreferrer">Abrir o Instagram</a></p>
+    <?php endif; ?>
+  </section>
   <?php endforeach; ?>
-  <button class="botao botao--laranja" type="submit">Salvar e publicar</button>
+  <div class="barra-salvar"><button class="botao botao--laranja botao--grande" type="submit">Salvar e publicar</button></div>
 </form>
 <?php fim();

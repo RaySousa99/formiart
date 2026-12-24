@@ -13,3 +13,5 @@ uploads/obras/*
 Thumbs.db
 .vscode/
 node_modules/
+uploads/instagram/*
+!uploads/instagram/.htaccess

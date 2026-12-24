@@ -73,11 +73,13 @@ if (preg_match('#https?://|www\.#i', $nome . ' ' . $local . ' ' . $mensagem) && 
     responder(200, ['ok' => true]);
 }
 
+Banco::migrar();
 try {
     Seguranca::registrarTentativa('orc:' . $ipHash);
     Banco::q(
-        'INSERT INTO pedidos (nome, telefone, local, servicos, mensagem, status, ip_hash, criado_em, atualizado_em) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-        [$nome, $telefone, $local, implode(', ', $servicos), $mensagem, 'novo', $ipHash, Banco::agora(), Banco::agora()]
+        // Dados do cliente ficam cifrados no banco: se alguém copiar o banco, não consegue ler
+        'INSERT INTO pedidos (nome, telefone, local, servicos, mensagem, status, ip_hash, nota, criado_em, atualizado_em) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        [Seguranca::cifrarDado($nome), Seguranca::cifrarDado($telefone), Seguranca::cifrarDado($local), implode(', ', $servicos), Seguranca::cifrarDado($mensagem), 'novo', $ipHash, '', Banco::agora(), Banco::agora()]
     );
 } catch (Throwable $e) {
     error_log('Orçamento: ' . $e->getMessage());

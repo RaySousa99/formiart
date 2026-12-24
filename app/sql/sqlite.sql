@@ -74,6 +74,38 @@ CREATE TABLE IF NOT EXISTS pedidos (
   mensagem TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'novo',
   ip_hash TEXT NOT NULL DEFAULT '',
+  nota TEXT NOT NULL DEFAULT '',
   criado_em TEXT NOT NULL,
+  atualizado_em TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS fotos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  arquivo TEXT NOT NULL UNIQUE,
+  largura INTEGER NOT NULL DEFAULT 0,
+  altura INTEGER NOT NULL DEFAULT 0,
+  bytes INTEGER NOT NULL DEFAULT 0,
+  titulo TEXT NOT NULL DEFAULT '',
+  legenda TEXT NOT NULL DEFAULT '',
+  categoria TEXT NOT NULL DEFAULT 'rodape',
+  rotulo TEXT NOT NULL DEFAULT '',
+  na_galeria INTEGER NOT NULL DEFAULT 1,
+  destaque INTEGER NOT NULL DEFAULT 0,
+  ordem INTEGER NOT NULL DEFAULT 0,
+  instagram_em TEXT NULL,
+  instagram_link TEXT NOT NULL DEFAULT '',
+  criado_em TEXT NOT NULL,
+  atualizado_em TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS lugares (
+  chave TEXT PRIMARY KEY,
+  foto_id INTEGER NOT NULL,
+  atualizado_em TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS ajustes (
+  chave TEXT PRIMARY KEY,
+  valor TEXT NOT NULL,
   atualizado_em TEXT NOT NULL
 )
