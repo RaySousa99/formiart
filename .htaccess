@@ -50,7 +50,7 @@ DirectoryIndex index.html index.php
   #    (config, banco, backup, README, licenças, scripts...) → Acesso negado
   RewriteCond %{REQUEST_FILENAME} -f
   RewriteCond %{REQUEST_URI} !\.(html|css|js|woff2|webp|png|jpe?g|svg|ico|webmanifest|mp4)$ [NC]
-  RewriteCond %{REQUEST_URI} !^/(conteudo\.json|robots\.txt|ai\.txt|\.well-known/(security\.txt|tdmrep\.json))$ [NC]
+  RewriteCond %{REQUEST_URI} !^/(conteudo\.json|robots\.txt|ai\.txt|sitemap\.xml|\.well-known/(security\.txt|tdmrep\.json))$ [NC]
   RewriteCond %{REQUEST_URI} !^/painel/[a-z0-9\-]+\.php$ [NC]
   RewriteCond %{REQUEST_URI} !^/api/(orcamento|desafio)\.php$ [NC]
   RewriteRule ^ - [F,L]

@@ -45,4 +45,7 @@ Disallow: /
 
 User-agent: *
 Disallow: /api/
+Disallow: /painel/
 Allow: /
+
+Sitemap: https://formiart.com.br/sitemap.xml

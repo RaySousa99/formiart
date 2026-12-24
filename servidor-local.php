@@ -37,7 +37,7 @@ if ($real !== false && !str_starts_with(str_replace('\\', '/', $real) . '/', str
 if (is_file($arquivo)) {
     $php = preg_match('#^/painel/[a-z0-9\-]+\.php$#', $caminho) || preg_match('#^/api/(orcamento|desafio)\.php$#', $caminho);
     $estatico = preg_match('#\.(html|css|js|woff2|webp|png|jpe?g|svg|ico|webmanifest|mp4)$#i', $caminho)
-        || preg_match('#^/(conteudo\.json|robots\.txt|ai\.txt|\.well-known/(security\.txt|tdmrep\.json))$#', $caminho);
+        || preg_match('#^/(conteudo\.json|robots\.txt|ai\.txt|sitemap\.xml|\.well-known/(security\.txt|tdmrep\.json))$#', $caminho);
     if (str_starts_with($caminho, '/uploads/obras/') && !preg_match('#^/uploads/obras/[a-f0-9]{32}\.webp$#', $caminho)) $negar();
     if (str_starts_with($caminho, '/uploads/instagram/') && !preg_match('#^/uploads/instagram/[a-f0-9]{32}\.jpg$#', $caminho)) $negar();
     if ($php) {
