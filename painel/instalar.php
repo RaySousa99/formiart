@@ -158,6 +158,22 @@ require $app . '/bootstrap.php';
 Humano::bloquearRobos();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD', 'POST'], true)) { http_response_code(405); exit('Método não permitido.'); }
 Seguranca::cabecalhosPainel();
+
+// Já existem administradores (ex.: uma instalação que parou no meio): tranca e some
+try {
+    if ((int) Banco::valor('SELECT COUNT(*) FROM usuarios') > 0) {
+        if (!is_file(FORMI_APP . '/dados/instalado.lock')) {
+            file_put_contents(FORMI_APP . '/dados/instalado.lock', date('c'));
+            Registro::acao('instalacao', 'Instalador trancado: o painel já tinha administradores');
+        }
+        apagarInstalador(FORMI_APP);
+        http_response_code(404);
+        exit('Não encontrado.');
+    }
+} catch (Throwable $e) {
+    // tabela ainda não existe: instalação nova, segue normalmente
+}
+
 Autenticacao::iniciarSessao();
 
 $erros = [];
@@ -203,11 +219,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             Banco::q('INSERT INTO usuarios (nome, usuario, senha_hash, criado_em) VALUES (?, ?, ?, ?)', [$nome, $usuario, Seguranca::hashSenha($senha), Banco::agora()]);
             Registro::acao('admin_criado', 'Usuário: ' . $usuario . ' (instalação)', Banco::idInserido());
         }
-        Banco::migrar(); // perguntas do site e versão do banco
-        foreach (Conteudo::TEXTOS as $k => $def) Conteudo::salvarTexto($k, $def[3]);
-        Conteudo::publicar();
-        Integridade::gerarManifesto();
+        // Tranca logo depois de criar as contas: se algo abaixo falhar, o instalador já não abre mais
         file_put_contents(FORMI_APP . '/dados/instalado.lock', date('c'));
+        try {
+            Banco::migrar(); // perguntas do site e versão do banco
+            foreach (Conteudo::TEXTOS as $k => $def) Conteudo::salvarTexto($k, $def[3]);
+            Conteudo::publicar();
+            Integridade::gerarManifesto();
+        } catch (Throwable $e) {
+            // O painel termina sozinho: ele roda a atualização do banco ao abrir e publica ao salvar
+            error_log('Instalação (finalização): ' . $e->getMessage());
+        }
         Registro::acao('instalacao', 'Painel instalado');
         apagarInstalador(FORMI_APP);
         if (!is_file(__FILE__)) Registro::acao('instalacao', 'Instalador apagado do servidor');

@@ -54,10 +54,22 @@ function apagarPasta(string $p): void
 }
 copiar($ORIGEM, $TMP);
 $CHAVE = base64_encode(random_bytes(32));
+// Banco do teste: SQLite por padrão. Com FORMI_TESTE_MYSQL="host;banco;usuario;senha" roda no MySQL/MariaDB
+// (o mesmo banco da Hostinger) — o banco indicado é APAGADO e recriado.
+$BANCO_TESTE = ['driver' => 'sqlite', 'sqlite' => "$TMP/app/dados/dev.sqlite"];
+if (getenv('FORMI_TESTE_MYSQL')) {
+    [$h, $n, $u, $s] = explode(';', (string) getenv('FORMI_TESTE_MYSQL')) + ['', '', '', ''];
+    $pdoTeste = new PDO("mysql:host=$h;dbname=$n;charset=utf8mb4", $u, $s);
+    $pdoTeste->exec('SET FOREIGN_KEY_CHECKS = 0');
+    foreach ($pdoTeste->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN) as $t) $pdoTeste->exec('DROP TABLE `' . $t . '`');
+    $pdoTeste = null;
+    $BANCO_TESTE = ['driver' => 'mysql', 'host' => $h, 'nome' => $n, 'usuario' => $u, 'senha' => $s, 'sqlite' => "$TMP/app/dados/dev.sqlite"];
+    echo "Banco do teste: MySQL ($n)\n";
+}
 $TOKEN = bin2hex(random_bytes(12));
 file_put_contents("$TMP/app/config.php", "<?php\nreturn " . var_export([
     'ambiente' => 'desenvolvimento',
-    'banco' => ['driver' => 'sqlite', 'sqlite' => "$TMP/app/dados/dev.sqlite"],
+    'banco' => $BANCO_TESTE,
     'chave_app' => $CHAVE, 'token_instalacao' => $TOKEN, 'pasta_site' => $TMP,
     'https_obrigatorio' => false, 'sessao_minutos_parado' => 30, 'sessao_horas_max' => 8,
     'bloquear_automacao' => true, 'email_alertas' => '',

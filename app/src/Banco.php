@@ -84,7 +84,8 @@ final class Banco
             foreach (self::todos('PRAGMA table_info(' . $tabela . ')') as $c) if ($c['name'] === $coluna) return true;
             return false;
         }
-        return (bool) self::um('SHOW COLUMNS FROM `' . $tabela . '` LIKE ?', [$coluna]);
+        // MySQL/MariaDB não aceitam parâmetro (?) em SHOW: consulta o information_schema
+        return (bool) self::valor('SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?', [$tabela, $coluna]);
     }
 
     /**
