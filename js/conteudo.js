@@ -35,7 +35,7 @@
 
     // Obras (só troca os exemplos quando o painel já tem obras)
     if (Array.isArray(c.obras) && c.obras.length) {
-      dados.obras = c.obras.slice(0, 60).filter(function (o) {
+      dados.obras = c.obras.slice(0, 200).filter(function (o) {
         return o && CATEGORIAS.indexOf(o.categoria) !== -1 && (o.foto === '' || FOTO.test(o.foto));
       }).map(function (o) {
         return { titulo: txt(o.titulo, 120), categoria: o.categoria, rotulo: txt(o.rotulo, 40), foto: o.foto, alta: !!o.alta };

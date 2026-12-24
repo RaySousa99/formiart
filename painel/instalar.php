@@ -5,7 +5,9 @@
    2) com config.php: pede o token, cria as tabelas e os 2 administradores
    3) mostra a conclusão
    Depois cria um arquivo de trava e nunca mais funciona.
-   APAGUE este arquivo do servidor depois de instalar.
+   No servidor (ambiente 'producao') ele se APAGA sozinho ao terminar.
+   Se um deploy do GitHub trouxer o arquivo de volta, ele se apaga
+   de novo na primeira visita e responde "não encontrado".
    ========================================================= */
 declare(strict_types=1);
 
@@ -29,7 +31,15 @@ if ($app) {
     }
 }
 
+/** Apaga este arquivo, só no servidor (no computador de desenvolvimento ele fica). */
+function apagarInstalador(string $app): void
+{
+    $cfg = is_file($app . '/config.php') ? (include $app . '/config.php') : [];
+    if (is_array($cfg) && ($cfg['ambiente'] ?? 'producao') === 'producao') @unlink(__FILE__);
+}
+
 if ($app && is_file($app . '/dados/instalado.lock')) {
+    apagarInstalador($app);
     http_response_code(404);
     exit('Não encontrado.');
 }
@@ -199,6 +209,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         Integridade::gerarManifesto();
         file_put_contents(FORMI_APP . '/dados/instalado.lock', date('c'));
         Registro::acao('instalacao', 'Painel instalado');
+        apagarInstalador(FORMI_APP);
+        if (!is_file(__FILE__)) Registro::acao('instalacao', 'Instalador apagado do servidor');
         $feito = true;
     }
 }
@@ -212,7 +224,11 @@ if ($feito) {
         <p class="instalacao__texto">As contas foram criadas, o conteúdo do site foi publicado e a impressão digital dos arquivos foi registrada.</p>
       </div>
       <ol class="checklist checklist--acoes">
+        <?php if (is_file(__FILE__)): ?>
         <li><span><strong>Apague <code>painel/instalar.php</code> do servidor.</strong> Ele já está trancado, mas é melhor não deixar.</span></li>
+        <?php else: ?>
+        <li><span><strong>O instalador se apagou sozinho.</strong> Esta página não abre mais; mesmo se um deploy trouxer o arquivo de volta, ele se apaga na primeira visita.</span></li>
+        <?php endif; ?>
         <li><span>Entre no painel e ative a <strong>verificação em duas etapas</strong> em <em>Minha conta</em> (nas duas contas).</span></li>
         <li><span>Na Hostinger, crie a <strong>tarefa agendada</strong> de verificação dos arquivos (está no guia).</span></li>
       </ol>

@@ -106,7 +106,7 @@
     <div class="hero__visual entrada atraso-2">
       <div class="hero__foto" data-lugar="topo">
         <!-- O painel troca esta foto (Fotos › Lugares do site › Topo do site) -->
-        <img src="assets/img/obra-boiserie-home-office.webp" alt="Boiserie instalada pela Formi Art num home office" width="1200" height="1600" fetchpriority="high">
+        <img src="assets/img/obra-boiserie-home-office-960.webp" srcset="assets/img/obra-boiserie-home-office-480.webp 480w, assets/img/obra-boiserie-home-office-960.webp 960w, assets/img/obra-boiserie-home-office.webp 1200w" sizes="(max-width: 900px) 92vw, 520px" alt="Boiserie instalada pela Formi Art num home office" width="1200" height="1600" fetchpriority="high">
       </div>
 
       <!-- Selo animado da logo (assets/logo/selo-animado.svg) -->
@@ -138,7 +138,7 @@
 
     <div class="bento">
       <article class="bloco bloco--grande bloco--escuro bloco--com-foto revelar" data-lugar="servico_rodape">
-        <img class="bloco__fundo" src="assets/img/obra-rodape-pilar-curvo.webp" alt="" loading="lazy" width="1600" height="1200">
+        <img class="bloco__fundo" src="assets/img/obra-rodape-pilar-curvo-960.webp" srcset="assets/img/obra-rodape-pilar-curvo-480.webp 480w, assets/img/obra-rodape-pilar-curvo-960.webp 960w, assets/img/obra-rodape-pilar-curvo.webp 1600w" sizes="(max-width: 900px) 100vw, 50vw" alt="" loading="lazy" width="1600" height="1200">
         <div class="bloco__perfil" aria-hidden="true"><i></i><i></i><i></i></div>
         <h3>Rodapés</h3>
         <p>Rodapés da Santa Luzia e de outras marcas, em várias alturas e acabamentos, com cantos em 45° e emendas que não aparecem.</p>
@@ -146,19 +146,19 @@
       </article>
 
       <article class="bloco bloco--com-foto revelar" data-lugar="servico_rodateto">
-        <img class="bloco__fundo" src="assets/img/obra-boiserie-ornamentos.webp" alt="" loading="lazy" width="900" height="1600">
+        <img class="bloco__fundo" src="assets/img/obra-boiserie-ornamentos-960.webp" srcset="assets/img/obra-boiserie-ornamentos-480.webp 480w, assets/img/obra-boiserie-ornamentos-960.webp 960w, assets/img/obra-boiserie-ornamentos.webp 900w" sizes="(max-width: 900px) 100vw, 50vw" alt="" loading="lazy" width="900" height="1600">
         <h3>Roda-teto</h3>
         <p>Molduras de teto que fecham o ambiente e escondem imperfeições entre parede e forro.</p>
       </article>
 
       <article class="bloco bloco--ripado bloco--com-foto revelar" data-lugar="servico_ripado">
-        <img class="bloco__fundo" src="assets/img/obra-ripado-santa-luzia.webp" alt="" loading="lazy" width="900" height="1600">
+        <img class="bloco__fundo" src="assets/img/obra-ripado-santa-luzia-960.webp" srcset="assets/img/obra-ripado-santa-luzia-480.webp 480w, assets/img/obra-ripado-santa-luzia-960.webp 960w, assets/img/obra-ripado-santa-luzia.webp 900w" sizes="(max-width: 900px) 100vw, 50vw" alt="" loading="lazy" width="900" height="1600">
         <h3>Ripados</h3>
         <p>Painéis ripados para TV, cabeceira, hall e fachadas internas.</p>
       </article>
 
       <article class="bloco bloco--largo bloco--laranja bloco--com-foto revelar" data-lugar="servico_vinilico">
-        <img class="bloco__fundo" src="assets/img/obra-vinilico-espinha-sala.webp" alt="" loading="lazy" width="1280" height="960">
+        <img class="bloco__fundo" src="assets/img/obra-vinilico-espinha-sala-960.webp" srcset="assets/img/obra-vinilico-espinha-sala-480.webp 480w, assets/img/obra-vinilico-espinha-sala-960.webp 960w, assets/img/obra-vinilico-espinha-sala.webp 1280w" sizes="(max-width: 900px) 100vw, 50vw" alt="" loading="lazy" width="1280" height="960">
         <h3>Piso vinílico no piso, parede e teto</h3>
         <p>Vinílico não é só chão: dá para revestir paredes e tetos com o mesmo material, para um visual contínuo.</p>
       </article>
@@ -169,7 +169,7 @@
       </article>
 
       <article class="bloco bloco--largo bloco--boiserie bloco--com-foto revelar" data-lugar="servico_boiserie">
-        <img class="bloco__fundo" src="assets/img/obra-boiserie-parede-inteira.webp" alt="" loading="lazy" width="1200" height="1600">
+        <img class="bloco__fundo" src="assets/img/obra-boiserie-parede-inteira-960.webp" srcset="assets/img/obra-boiserie-parede-inteira-480.webp 480w, assets/img/obra-boiserie-parede-inteira-960.webp 960w, assets/img/obra-boiserie-parede-inteira.webp 1200w" sizes="(max-width: 900px) 100vw, 50vw" alt="" loading="lazy" width="1200" height="1600">
         <h3>Boiseries</h3>
         <p>Molduras clássicas na parede, desenhadas na proporção do ambiente.</p>
       </article>
@@ -206,16 +206,12 @@
       <a href="https://www.instagram.com/formi_art/" data-instagram target="_blank" rel="noopener" class="link-forte">Mais no Instagram <span data-instagram-texto>@formi_art</span></a>
     </div>
 
-    <div class="filtros revelar" role="group" aria-label="Filtrar obras">
-      <button type="button" class="filtro" aria-pressed="true" data-filtro="todos">Todas</button>
-      <button type="button" class="filtro" aria-pressed="false" data-filtro="rodape">Rodapés</button>
-      <button type="button" class="filtro" aria-pressed="false" data-filtro="ripado">Ripados</button>
-      <button type="button" class="filtro" aria-pressed="false" data-filtro="vinilico">Piso vinílico</button>
-      <button type="button" class="filtro" aria-pressed="false" data-filtro="boiserie">Boiseries</button>
-    </div>
 
-    <!-- As obras vêm de js/dados.js (no futuro, do painel de controle) -->
-    <div class="galeria__grade" id="galeria-grade"></div>
+    <!-- Últimas obras postadas (js/dados.js ou painel). Todas ficam em obras.html -->
+    <div class="galeria__grade" id="galeria-grade" data-limite="6"></div>
+    <div class="galeria__mais" data-ver-todas>
+      <a href="obras.html" class="btn btn--escuro btn--grande"><span>Ver todas as obras (<span data-total-obras>20</span>)</span></a>
+    </div>
   </div>
 </section>
 

@@ -15,6 +15,16 @@
   var calmo = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var filtroAtual = 'todos';
   var visiveis = [];
+  // Na página inicial mostra só as últimas obras (data-limite); a página obras.html mostra todas
+  var limite = parseInt(grade.getAttribute('data-limite'), 10) || 0;
+  // Fotos do próprio site têm versões menores (-480 e -960): o celular baixa a pequena, a tela grande a média
+  var COM_VERSOES = /^assets\/img\/obra-[a-z0-9\-]+\.webp$/i;
+  var TAMANHOS = '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px';
+  function versoes(foto) {
+    if (!COM_VERSOES.test(foto) || /-(480|960)\.webp$/.test(foto)) return '';
+    var base = foto.replace(/\.webp$/i, '');
+    return base + '-480.webp 480w, ' + base + '-960.webp 960w, ' + foto + ' 1600w';
+  }
 
   // Vídeos só tocam quando aparecem na tela (economiza internet do celular)
   var observador = 'IntersectionObserver' in window ? new IntersectionObserver(function (entradas) {
@@ -26,7 +36,8 @@
 
   function criarObra(obra, indice) {
     var fig = document.createElement('figure');
-    fig.className = 'obra' + (obra.alta ? ' obra--alta' : '') + (obra.video ? ' obra--video' : '');
+    // Na home (com limite) todas do mesmo tamanho, para a grade fechar sem buraco
+    fig.className = 'obra' + (obra.alta && !limite ? ' obra--alta' : '') + (obra.video ? ' obra--video' : '');
 
     if (obra.video && VIDEO_VALIDO.test(obra.video)) {
       var v = document.createElement('video');
@@ -34,7 +45,7 @@
       if (obra.foto && FOTO_VALIDA.test(obra.foto)) v.poster = obra.foto;
       v.muted = true; v.loop = true; v.playsInline = true;
       v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
-      v.preload = 'metadata';
+      v.preload = 'none'; // só baixa o vídeo quando ele aparece na tela
       v.setAttribute('aria-label', obra.titulo);
       fig.appendChild(v);
       if (observador && !calmo) observador.observe(v);
@@ -44,6 +55,8 @@
       fig.appendChild(selo);
     } else if (obra.foto && FOTO_VALIDA.test(obra.foto)) {
       var img = document.createElement('img');
+      var conj = versoes(obra.foto);
+      if (conj) { img.srcset = conj; img.sizes = TAMANHOS; }
       img.src = obra.foto;
       img.alt = obra.titulo;
       img.loading = 'lazy';
@@ -85,7 +98,12 @@
   function mostrar(categoria) {
     filtroAtual = categoria;
     grade.textContent = '';
-    visiveis = obras().filter(function (o) { return categoria === 'todos' || o.categoria === categoria; });
+    var todas = obras();
+    visiveis = todas.filter(function (o) { return categoria === 'todos' || o.categoria === categoria; });
+    if (limite) visiveis = visiveis.slice(0, limite);
+    document.querySelectorAll('[data-total-obras]').forEach(function (el) { el.textContent = String(todas.length); });
+    var mais = document.querySelector('[data-ver-todas]');
+    if (mais) mais.hidden = !limite || todas.length <= limite;
     visiveis.forEach(function (o, i) {
       var el = criarObra(o, i);
       el.style.animationDelay = (i * 60) + 'ms';

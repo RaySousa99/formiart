@@ -115,7 +115,7 @@ final class Conteudo
             'rotulo'    => $f['rotulo'] ?: (self::CATEGORIAS[$f['categoria']] ?? ''),
             'foto'      => Fotos::caminhoPublico($f['arquivo']),
             'alta'      => (bool) $f['destaque'],
-        ], Banco::todos('SELECT * FROM fotos WHERE na_galeria = 1 ORDER BY ordem, id DESC LIMIT 60'));
+        ], Banco::todos('SELECT * FROM fotos WHERE na_galeria = 1 ORDER BY ordem, id DESC LIMIT 200'));
 
         $perguntas = array_map(fn($p) => ['pergunta' => $p['pergunta'], 'resposta' => $p['resposta']],
             Banco::todos('SELECT * FROM perguntas WHERE ativo = 1 ORDER BY ordem, id'));

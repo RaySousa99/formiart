@@ -89,3 +89,16 @@
 .visor__palco { min-height: 0; overflow: hidden; }
 .visor__palco img, .visor__palco video { max-height: calc(100dvh - 120px); width: auto; height: auto; }
 .visor { background: #0F0F0E; }
+
+/* ---------- Ver todas (home) e página de todas as obras ---------- */
+.galeria__mais { display: flex; justify-content: center; margin-top: 40px; }
+.galeria--pagina { padding-top: 112px; }
+.galeria--pagina .secao__topo { margin-bottom: 20px; }
+.galeria--pagina .titulo { font-size: clamp(2.4rem, 6vw, 4.2rem); }
+.galeria__intro { color: var(--texto-suave, #55554F); max-width: 60ch; margin: 0 0 24px; font-size: 1.05rem; }
+.voltar { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--carvao, #19191A); margin-bottom: 24px; }
+.voltar::before { content: "←"; transition: transform .25s var(--curva); }
+.voltar:hover::before { transform: translateX(-4px); }
+.galeria__chamada { margin-top: 56px; padding: 32px; border-radius: 20px; background: var(--carvao, #19191A); color: #fff; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
+.galeria__chamada p { margin: 0; font-size: 1.15rem; font-weight: 600; max-width: 46ch; }
+@media (max-width: 640px) { .galeria--pagina { padding-top: 96px; } .galeria__chamada { padding: 24px; } }

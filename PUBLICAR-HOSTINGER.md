@@ -45,7 +45,7 @@ Não envie para o servidor: `README.md`, `PUBLICAR-HOSTINGER.md`, `SEGURANCA.md`
 ## 4. Instalar
 
 1. Recarregue `painel/instalar.php`, digite o token e crie as duas contas (dono da Formi Art e Ray).
-2. **Apague `public_html/painel/instalar.php`** depois (ele já se trava sozinho, mas não deixe no servidor).
+2. Ao terminar, o `painel/instalar.php` **se apaga sozinho** (só no servidor, com `ambiente => producao`). Se um deploy do GitHub trouxer o arquivo de volta, ele se apaga de novo na primeira visita e responde "não encontrado".
 3. Entre no painel e ative a **verificação em duas etapas** nas duas contas (Minha conta).
 
 ## 5. Proteção contra mudança de arquivos
