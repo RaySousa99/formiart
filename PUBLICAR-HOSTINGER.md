@@ -12,7 +12,9 @@ Guia passo a passo para colocar o site e o painel da Formi Art no ar.
 
 1. hPanel › **Bancos de dados MySQL** › criar banco e usuário.
 2. Anote nome do banco, usuário e senha (senha longa, gerada pela Hostinger).
-3. PHP: hPanel › **Configuração do PHP** › versão **8.1 ou mais nova**, com as extensões `pdo_mysql`, `gd`, `sodium`, `fileinfo` e `mbstring` ligadas.
+3. **Acesso remoto ao MySQL desligado** (hPanel › Bancos de dados › MySQL remoto: nenhum IP liberado). O banco só aceita conexão do próprio servidor.
+4. O usuário do banco só precisa de: `SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX`. Na Hostinger ele recebe todas as permissões do próprio banco (e só dele); se o plano deixar escolher, marque só essas.
+5. PHP: hPanel › **Configuração do PHP** › versão **8.1 ou mais nova**, com as extensões `pdo_mysql`, `gd`, `sodium`, `fileinfo` e `mbstring` ligadas.
 
 ## 2. Onde cada pasta vai
 
@@ -24,7 +26,7 @@ Guia passo a passo para colocar o site e o painel da Formi Art no ar.
 
 A pasta `app/` tem as senhas e o banco. **Ela fica fora da `public_html`**, onde ninguém consegue abrir pelo navegador. Se por algum motivo ela precisar ficar dentro, o `.htaccess` dela bloqueia o acesso, mas fora é o certo.
 
-Não envie para o servidor: `README.md`, `PUBLICAR-HOSTINGER.md`, `SEGURANCA.md`, `assets/preview/`, `.gitignore`.
+Não envie para o servidor: `README.md`, `PUBLICAR-HOSTINGER.md`, `SEGURANCA.md`, `RELATORIO-SEGURANCA.md`, `testes/`, `servidor-local.php`, `assets/preview/`, `.gitignore`.
 
 ## 3. Configuração
 
@@ -33,7 +35,9 @@ Não envie para o servidor: `README.md`, `PUBLICAR-HOSTINGER.md`, `SEGURANCA.md`
    - dados do banco (passo 1)
    - `chave_app` e `token_instalacao` (gerados agora)
    - `pasta_site` → `'/home/SEU_USUARIO/public_html'`
-   - `email_alertas` → e-mail que recebe os alertas de segurança
+   - `email_alertas` → e-mail que recebe os alertas de segurança (depois teste em Painel › Segurança › "Enviar e-mail de teste")
+   - `ambiente` → `'producao'` (esconde erros do visitante) e `https_obrigatorio` → `true`
+   - **Guarde uma cópia do `config.php` fora do servidor** (gerenciador de senhas): sem a `chave_app`, nem os backups nem o 2FA podem ser lidos.
 3. Permissão do `config.php`: **600** (ou 640).
 
 ## 4. Instalar
@@ -62,6 +66,25 @@ Não envie para o servidor: `README.md`, `PUBLICAR-HOSTINGER.md`, `SEGURANCA.md`
    ```
 4. hPanel › **Avançado › Configuração do PHP**: em *disable_functions* coloque `exec,shell_exec,system,passthru,proc_open,popen,pcntl_exec` (o painel não usa nenhuma delas).
 
+## 5a. Backup automático
+
+hPanel › **Tarefas Cron** › nova tarefa **1 vez por dia** (madrugada):
+```
+php /home/SEU_USUARIO/formiart-app/bin/backup.php
+```
+Guarda os 14 backups mais recentes, cifrados, em `formiart-app/dados/backups/`. De vez em quando, baixe um em **Painel › Segurança › Baixar backup cifrado** e guarde fora do servidor.
+
+**Restaurar** (só pelo Terminal SSH; faz backup do estado atual antes):
+```
+php ~/formiart-app/bin/restaurar.php ~/formiart-app/dados/backups/backup-AAAAMMDD-HHMMSS-xxxxxx.formi
+```
+
+**Perdeu o celular e os códigos de recuperação?** Pelo Terminal SSH:
+```
+php ~/formiart-app/bin/redefinir-2fa.php usuario
+```
+Entre só com a senha e ative o 2FA de novo.
+
 ## 5b. Instagram (opcional)
 
 No painel, **Fotos › Instagram**: cole o ID da conta profissional, o token de longa duração e o endereço do site com https. O passo a passo está na própria tela. O token vence em cerca de 60 dias.
@@ -78,6 +101,8 @@ No painel, **Fotos › Instagram**: cole o ID da conta profissional, o token de 
 - [ ] Teste os cabeçalhos em https://securityheaders.com (meta: nota **A**)
 - [ ] Envie um orçamento de teste pelo site e veja se aparece em **Painel › Pedidos**
 - [ ] Hostinger › **Backups**: confirme que estão ligados (diários)
+- [ ] Painel › Segurança: "Servidor" todo verde, "Registro íntegro", e-mail de teste recebido
+- [ ] Varredura com o OWASP ZAP (no seu computador, com Docker): `docker run -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t https://SEU-DOMINIO/`
 
 ## Se perder o acesso
 

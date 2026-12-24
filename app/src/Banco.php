@@ -70,6 +70,14 @@ final class Banco
         return date('Y-m-d H:i:s');
     }
 
+    /** Nomes das colunas de uma tabela (só tabelas conhecidas). */
+    public static function colunas(string $tabela): array
+    {
+        if (!preg_match('/^[a-z_]+$/', $tabela)) throw new InvalidArgumentException('Tabela inválida.');
+        if (self::driver() === 'sqlite') return array_column(self::todos('PRAGMA table_info(' . $tabela . ')'), 'name');
+        return array_column(self::todos('SHOW COLUMNS FROM `' . $tabela . '`'), 'Field');
+    }
+
     private static function temColuna(string $tabela, string $coluna): bool
     {
         if (self::driver() === 'sqlite') {
@@ -82,6 +90,7 @@ final class Banco
     /**
      * Atualiza o banco de versões antigas do painel (roda sozinho, uma vez por versão).
      * v2: biblioteca de fotos privada, lugares do site, pedidos cifrados, perguntas do site.
+     * v3: registro de atividades assinado, sessões e dispositivos guardados no servidor.
      */
     public static function migrar(): void
     {
@@ -90,8 +99,23 @@ final class Banco
         } catch (PDOException $e) {
             $versao = 0; // tabela de ajustes ainda não existe
         }
-        if ($versao >= 2) return;
+        if ($versao >= 3) return;
         self::instalarEsquema();
+        if ($versao < 2) self::migrarV2();
+        // v3: registro assinado (com sessão e resultado), sessões e dispositivos no servidor
+        foreach (['sessao' => "TEXT NOT NULL DEFAULT ''", 'resultado' => "TEXT NOT NULL DEFAULT 'ok'", 'assinatura' => "TEXT NOT NULL DEFAULT ''"] as $col => $def) {
+            if (!self::temColuna('registro', $col)) {
+                $mysql = ['sessao' => "VARCHAR(20) NOT NULL DEFAULT ''", 'resultado' => "VARCHAR(12) NOT NULL DEFAULT 'ok'", 'assinatura' => "CHAR(64) NOT NULL DEFAULT ''"][$col];
+                self::pdo()->exec('ALTER TABLE registro ADD COLUMN ' . $col . ' ' . (self::driver() === 'sqlite' ? $def : $mysql));
+            }
+        }
+        Registro::assinarAntigos();
+        self::q('DELETE FROM ajustes WHERE chave = ?', ['esquema']);
+        self::q('INSERT INTO ajustes (chave, valor, atualizado_em) VALUES (?, ?, ?)', ['esquema', '3', self::agora()]);
+    }
+
+    private static function migrarV2(): void
+    {
         if (!self::temColuna('pedidos', 'nota')) {
             self::pdo()->exec(self::driver() === 'sqlite' ? "ALTER TABLE pedidos ADD COLUMN nota TEXT NOT NULL DEFAULT ''" : 'ALTER TABLE pedidos ADD COLUMN nota TEXT NULL');
         }
@@ -125,8 +149,6 @@ final class Banco
                     self::q('INSERT INTO perguntas (pergunta, resposta, ordem, ativo) VALUES (?, ?, ?, 1)', [$pg, $resp, ($i + 1) * 10]);
                 }
             }
-            self::q('DELETE FROM ajustes WHERE chave = ?', ['esquema']);
-            self::q('INSERT INTO ajustes (chave, valor, atualizado_em) VALUES (?, ?, ?)', ['esquema', '2', self::agora()]);
             self::pdo()->commit();
         } catch (Throwable $e) {
             self::pdo()->rollBack();

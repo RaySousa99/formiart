@@ -10,6 +10,8 @@ final class Autenticacao
     private const MAX_POR_USUARIO = 5;   // senhas erradas por usuário em 15 min
     private const MAX_POR_IP = 20;       // tentativas por IP em 15 min
     private const JANELA_MIN = 15;
+    private const MAX_USUARIOS_POR_IP = 4; // usuários diferentes errados pelo mesmo IP em 1 h (credential stuffing)
+    private const COOKIE_DISPOSITIVO = 'formi_dispositivo';
 
     public static function iniciarSessao(): void
     {
@@ -39,7 +41,7 @@ final class Autenticacao
         $max = cfg('sessao_horas_max', 8) * 3600;
         if (!empty($_SESSION['usuario_id'])) {
             if (($agora - ($_SESSION['ultimo_uso'] ?? 0)) > $parado || ($agora - ($_SESSION['inicio'] ?? 0)) > $max) {
-                self::encerrar();
+                self::encerrar('expirou');
                 session_start();
                 $_SESSION['aviso'] = 'Sua sessão expirou. Entre de novo.';
             }
@@ -54,8 +56,9 @@ final class Autenticacao
         $u = Banco::um('SELECT * FROM usuarios WHERE id = ?', [(int) $_SESSION['usuario_id']]);
         if (!$u
             || (int) $u['sessao_versao'] !== (int) ($_SESSION['sessao_versao'] ?? -1)
-            || !hash_equals((string) ($_SESSION['navegador'] ?? ''), self::marcaNavegador())) {
-            self::encerrar();
+            || !hash_equals((string) ($_SESSION['navegador'] ?? ''), self::marcaNavegador())
+            || !self::sessaoValida((int) $u['id'])) {
+            self::encerrar('invalida');
             return null;
         }
         return $u;
@@ -83,6 +86,107 @@ final class Autenticacao
         return false;
     }
 
+    // ---------- Sessões guardadas no servidor ----------
+    /** A sessão existe no banco, é deste usuário, não foi encerrada e não passou do tempo. */
+    private static function sessaoValida(int $usuarioId): bool
+    {
+        $id = (int) ($_SESSION['sessao_id'] ?? 0);
+        $token = (string) ($_SESSION['sessao_token'] ?? '');
+        if (!$id || $token === '') return false;
+        $s = Banco::um('SELECT * FROM sessoes WHERE id = ?', [$id]);
+        if (!$s || (int) $s['usuario_id'] !== $usuarioId || $s['encerrada_em'] !== null || !hash_equals((string) $s['token_hash'], hash('sha256', $token))) return false;
+        $parado = (int) cfg('sessao_minutos_parado', 30) * 60;
+        if (time() - (int) strtotime((string) $s['ultimo_uso']) > $parado + 60) {
+            Banco::q("UPDATE sessoes SET encerrada_em = ?, motivo = 'expirou' WHERE id = ?", [Banco::agora(), $id]);
+            return false;
+        }
+        // Atualiza o "último uso" no máximo a cada minuto
+        if (time() - (int) strtotime((string) $s['ultimo_uso']) >= 60) {
+            Banco::q('UPDATE sessoes SET ultimo_uso = ?, ip = ? WHERE id = ?', [Banco::agora(), Seguranca::ip(), $id]);
+        }
+        return true;
+    }
+
+    /** Nome curto do navegador e sistema (para a lista de sessões; nada sensível). */
+    public static function descreverDispositivo(?string $ua = null): string
+    {
+        $ua = (string) ($ua ?? $_SERVER['HTTP_USER_AGENT'] ?? '');
+        $nav = match (true) {
+            str_contains($ua, 'Edg/') => 'Edge', str_contains($ua, 'OPR/') => 'Opera', str_contains($ua, 'SamsungBrowser') => 'Samsung Internet',
+            str_contains($ua, 'Firefox/') => 'Firefox', str_contains($ua, 'Chrome/') => 'Chrome', str_contains($ua, 'Safari/') => 'Safari', default => 'Navegador',
+        };
+        $so = match (true) {
+            str_contains($ua, 'Android') => 'Android', str_contains($ua, 'iPhone') || str_contains($ua, 'iPad') => 'iPhone/iPad',
+            str_contains($ua, 'Windows') => 'Windows', str_contains($ua, 'Mac OS') => 'Mac', str_contains($ua, 'Linux') => 'Linux', default => 'sistema desconhecido',
+        };
+        return "$nav no $so";
+    }
+
+    /** Encerra uma sessão (de qualquer um dos dois admins: ambos têm permissão total). */
+    public static function encerrarSessao(int $sessaoId, string $motivo): bool
+    {
+        $n = Banco::q('UPDATE sessoes SET encerrada_em = ?, motivo = ? WHERE id = ? AND encerrada_em IS NULL', [Banco::agora(), mb_substr($motivo, 0, 40), $sessaoId])->rowCount();
+        return $n > 0;
+    }
+
+    /** Emergência: derruba as sessões dos DOIS administradores, inclusive a atual. */
+    public static function encerrarTodasAsSessoes(): int
+    {
+        $n = Banco::q("UPDATE sessoes SET encerrada_em = ?, motivo = 'emergencia' WHERE encerrada_em IS NULL", [Banco::agora()])->rowCount();
+        Banco::q('UPDATE usuarios SET sessao_versao = sessao_versao + 1');
+        return $n;
+    }
+
+    public static function sessoesAbertas(): array
+    {
+        $parado = (int) cfg('sessao_minutos_parado', 30) * 60 + 60;
+        return Banco::todos(
+            'SELECT s.*, u.nome AS usuario_nome FROM sessoes s JOIN usuarios u ON u.id = s.usuario_id WHERE s.encerrada_em IS NULL AND s.ultimo_uso >= ? ORDER BY s.ultimo_uso DESC',
+            [date('Y-m-d H:i:s', time() - $parado)]
+        );
+    }
+
+    // ---------- Dispositivos conhecidos ----------
+    /** Marca o navegador com um cookie próprio; devolve true se é um dispositivo novo para essa conta. */
+    private static function conferirDispositivo(array $u): bool
+    {
+        $token = (string) ($_COOKIE[self::COOKIE_DISPOSITIVO] ?? '');
+        if (preg_match('/^[a-f0-9]{64}$/', $token)) {
+            $d = Banco::um('SELECT id FROM dispositivos WHERE usuario_id = ? AND token_hash = ?', [(int) $u['id'], hash('sha256', $token)]);
+            if ($d) {
+                Banco::q('UPDATE dispositivos SET ultimo_uso = ? WHERE id = ?', [Banco::agora(), $d['id']]);
+                return false;
+            }
+        } else {
+            $token = bin2hex(random_bytes(32));
+        }
+        Banco::q('INSERT INTO dispositivos (usuario_id, token_hash, descricao, criado_em, ultimo_uso) VALUES (?, ?, ?, ?, ?)',
+            [(int) $u['id'], hash('sha256', $token), self::descreverDispositivo(), Banco::agora(), Banco::agora()]);
+        setcookie(self::COOKIE_DISPOSITIVO, $token, [
+            'expires' => time() + 400 * 86400, 'path' => '/painel/', 'secure' => Seguranca::https(), 'httponly' => true, 'samesite' => 'Strict',
+        ]);
+        return true;
+    }
+
+    // ---------- Bloqueio progressivo ----------
+    /** Até quando a chave está travada (timestamp), ou 0. */
+    private static function travadoAte(string $alvo): int
+    {
+        $ate = Banco::valor('SELECT MAX(quando) FROM tentativas WHERE chave = ?', ['trava:' . $alvo]);
+        $t = $ate ? (int) strtotime((string) $ate) : 0;
+        return $t > time() ? $t : 0;
+    }
+
+    /** Trava por 15 min, depois 30, 60, 120… (até 24 h) se continuar errando no mesmo dia. */
+    private static function travar(string $alvo, string $motivo, ?int $usuarioId = null): int
+    {
+        $anteriores = (int) Banco::valor('SELECT COUNT(*) FROM tentativas WHERE chave = ? AND quando >= ?', ['trava:' . $alvo, date('Y-m-d H:i:s', time() - 86400)]);
+        $minutos = (int) min(1440, self::JANELA_MIN * (2 ** $anteriores));
+        Banco::q('INSERT INTO tentativas (chave, quando) VALUES (?, ?)', ['trava:' . $alvo, date('Y-m-d H:i:s', time() + $minutos * 60)]);
+        Registro::acao('bloqueio_progressivo', "$motivo — travado por $minutos min", $usuarioId, 'negado');
+        return $minutos;
+    }
+
     private static function marcaNavegador(): string
     {
         return hash('sha256', (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''));
@@ -99,8 +203,7 @@ final class Autenticacao
         $chaveUsuario = 'login_u:' . $usuario;
         $chaveIp = 'login_ip:' . $ip;
 
-        if (Seguranca::contarTentativas($chaveUsuario, self::JANELA_MIN) >= self::MAX_POR_USUARIO
-            || Seguranca::contarTentativas($chaveIp, self::JANELA_MIN) >= self::MAX_POR_IP) {
+        if (self::travadoAte('u:' . $usuario) || self::travadoAte('ip:' . $ip)) {
             Registro::acao('login_bloqueado', 'Usuário: ' . $usuario);
             return 'bloqueado';
         }
@@ -113,9 +216,22 @@ final class Autenticacao
         if (!$ok) {
             Seguranca::registrarTentativa($chaveUsuario);
             Seguranca::registrarTentativa($chaveIp);
+            Seguranca::registrarTentativa('login_ipu:' . $ip . ':' . hash('sha256', $usuario));
             Registro::acao('login_falhou', 'Usuário: ' . $usuario, $u ? (int) $u['id'] : null);
-            if ($u && Seguranca::contarTentativas($chaveUsuario, self::JANELA_MIN) >= self::MAX_POR_USUARIO) {
-                Registro::alertar('Conta bloqueada por tentativas', "A conta \"{$usuario}\" foi bloqueada por 15 minutos após várias senhas erradas.");
+            if (Seguranca::contarTentativas($chaveUsuario, self::JANELA_MIN) >= self::MAX_POR_USUARIO) {
+                $min = self::travar('u:' . $usuario, 'Usuário ' . $usuario, $u ? (int) $u['id'] : null);
+                Seguranca::limparTentativas($chaveUsuario);
+                if ($u) Registro::alertar('Conta bloqueada por tentativas', "A conta \"{$usuario}\" foi bloqueada por {$min} minutos após várias senhas erradas.");
+            }
+            if (Seguranca::contarTentativas($chaveIp, self::JANELA_MIN) >= self::MAX_POR_IP) {
+                self::travar('ip:' . $ip, 'IP com muitas tentativas');
+                Seguranca::limparTentativas($chaveIp);
+            }
+            // Mesmo IP errando vários usuários diferentes = robô testando senhas vazadas
+            $distintos = (int) Banco::valor('SELECT COUNT(DISTINCT chave) FROM tentativas WHERE chave LIKE ? AND quando >= ?', ['login_ipu:' . $ip . ':%', date('Y-m-d H:i:s', time() - 3600)]);
+            if ($distintos >= self::MAX_USUARIOS_POR_IP && !self::travadoAte('ip:' . $ip)) {
+                self::travar('ip:' . $ip, "Mesmo IP tentou $distintos usuários diferentes (credential stuffing)");
+                Registro::alertar('Possível ataque de senhas vazadas', "O IP " . $ip . " tentou entrar com $distintos usuários diferentes na última hora e foi bloqueado.");
             }
             return 'invalido';
         }
@@ -145,7 +261,7 @@ final class Autenticacao
             return 'expirou';
         }
         $chave = '2fa:' . $p['id'];
-        if (Seguranca::contarTentativas($chave, self::JANELA_MIN) >= self::MAX_POR_USUARIO) return 'bloqueado';
+        if (self::travadoAte('2fa:' . $p['id'])) return 'bloqueado';
 
         $u = Banco::um('SELECT * FROM usuarios WHERE id = ?', [$p['id']]);
         if (!$u) return 'invalido';
@@ -158,6 +274,12 @@ final class Autenticacao
         } elseif (!self::usarCodigoRecuperacao($u, $codigo)) {
             Seguranca::registrarTentativa($chave);
             Registro::acao('2fa_falhou', '', (int) $u['id']);
+            if (Seguranca::contarTentativas($chave, self::JANELA_MIN) >= self::MAX_POR_USUARIO) {
+                $min = self::travar('2fa:' . $u['id'], 'Código 2FA errado várias vezes', (int) $u['id']);
+                Seguranca::limparTentativas($chave);
+                Registro::alertar('Senha certa, código 2FA errado', "Alguém acertou a senha da conta \"{$u['usuario']}\", mas errou o código do app várias vezes. A conta ficou bloqueada por {$min} minutos. Se não foi você, troque a senha agora.");
+                return 'bloqueado';
+            }
             return 'invalido';
         }
 
@@ -194,20 +316,34 @@ final class Autenticacao
         $_SESSION['inicio'] = time();
         $_SESSION['ultimo_uso'] = time();
         $_SESSION['csrf'] = bin2hex(random_bytes(32));
+        $token = bin2hex(random_bytes(32));
+        $disp = self::descreverDispositivo();
+        Banco::q('INSERT INTO sessoes (usuario_id, token_hash, dispositivo, ip, criada_em, ultimo_uso) VALUES (?, ?, ?, ?, ?, ?)',
+            [(int) $u['id'], hash('sha256', $token), $disp, Seguranca::ip(), Banco::agora(), Banco::agora()]);
+        $_SESSION['sessao_id'] = Banco::idInserido();
+        $_SESSION['sessao_token'] = $token;
         Banco::q('UPDATE usuarios SET ultimo_login_em = ?, ultimo_login_ip = ? WHERE id = ?', [Banco::agora(), Seguranca::ip(), $u['id']]);
-        Registro::acao('login', 'Entrou no painel', (int) $u['id']);
+        Registro::acao('login', 'Entrou no painel (' . $disp . ')', (int) $u['id']);
+        if (self::conferirDispositivo($u)) {
+            Registro::acao('novo_dispositivo', $disp, (int) $u['id']);
+            Registro::alertar('Login em dispositivo novo', "A conta \"{$u['usuario']}\" entrou no painel por um dispositivo novo: {$disp}. Se não foi você, entre no painel › Segurança e encerre todas as sessões, depois troque a senha.");
+        }
     }
 
     /** Derruba todas as sessões abertas desse usuário (troca de senha, 2FA, etc.). */
     public static function invalidarOutrasSessoes(int $usuarioId): void
     {
+        Banco::q("UPDATE sessoes SET encerrada_em = ?, motivo = 'outras_encerradas' WHERE usuario_id = ? AND encerrada_em IS NULL AND id <> ?", [Banco::agora(), $usuarioId, (int) ($_SESSION['sessao_id'] ?? 0)]);
         Banco::q('UPDATE usuarios SET sessao_versao = sessao_versao + 1 WHERE id = ?', [$usuarioId]);
         $_SESSION['sessao_versao'] = (int) Banco::valor('SELECT sessao_versao FROM usuarios WHERE id = ?', [$usuarioId]);
         session_regenerate_id(true);
     }
 
-    public static function encerrar(): void
+    public static function encerrar(string $motivo = 'saiu'): void
     {
+        if (!empty($_SESSION['sessao_id'])) {
+            try { self::encerrarSessao((int) $_SESSION['sessao_id'], $motivo); } catch (Throwable $e) { error_log('Sessão: ' . $e->getMessage()); }
+        }
         $_SESSION = [];
         if (session_status() === PHP_SESSION_ACTIVE) {
             $p = session_get_cookie_params();

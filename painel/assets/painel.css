@@ -525,3 +525,23 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: .9em; backgrou
 .pedido .acoes .em-linha select { width: auto; min-width: 170px; }
 .pedido .acoes .em-linha { flex-wrap: nowrap; }
 @media (max-width: 520px) { .pedido .acoes .em-linha { flex-wrap: wrap; } }
+
+/* Segurança: contas, sessões, emergência, registro */
+.contas-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.contas-lista li { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border-radius: 12px; background: var(--gesso); }
+.contas-lista span { font-weight: 700; font-size: 14px; }
+.contas-lista span.ok { color: var(--verde); }
+.contas-lista span.alerta { color: #8A5A00; }
+.contas-lista small { color: var(--suave); }
+.colunas--acoes { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--gesso-2); }
+.colunas--acoes h3 { margin: 0; }
+.emergencia { padding: 16px; border-radius: 14px; background: var(--vermelho-fundo); }
+.mais-opcoes { margin-top: 12px; }
+.mais-opcoes summary { cursor: pointer; font-weight: 700; color: var(--laranja-texto); min-height: 40px; display: flex; align-items: center; }
+.filtros-registro { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin: 6px 0 14px; }
+.filtros-registro .campo { min-width: 160px; }
+.resultado { font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--verde-fundo); color: var(--verde); }
+.resultado--negado, .resultado--falha { background: var(--vermelho-fundo); color: var(--vermelho); }
+.desativar-2fa { margin-top: 12px; }
+.desativar-2fa summary { list-style: none; }
+.desativar-2fa[open] summary { margin-bottom: 10px; }

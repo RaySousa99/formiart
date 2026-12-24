@@ -26,6 +26,9 @@ CREATE TABLE IF NOT EXISTS registro (
   acao VARCHAR(60) NOT NULL,
   detalhe VARCHAR(500) NOT NULL DEFAULT '',
   ip VARCHAR(45) NOT NULL DEFAULT '',
+  sessao VARCHAR(20) NOT NULL DEFAULT '',
+  resultado VARCHAR(12) NOT NULL DEFAULT 'ok',
+  assinatura CHAR(64) NOT NULL DEFAULT '',
   quando DATETIME NOT NULL,
   INDEX idx_registro_quando (quando)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -110,4 +113,26 @@ CREATE TABLE IF NOT EXISTS ajustes (
   chave VARCHAR(60) PRIMARY KEY,
   valor TEXT NOT NULL,
   atualizado_em DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS sessoes (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  usuario_id INT UNSIGNED NOT NULL,
+  token_hash CHAR(64) NOT NULL UNIQUE,
+  dispositivo VARCHAR(120) NOT NULL DEFAULT '',
+  ip VARCHAR(45) NOT NULL DEFAULT '',
+  criada_em DATETIME NOT NULL,
+  ultimo_uso DATETIME NOT NULL,
+  encerrada_em DATETIME NULL,
+  motivo VARCHAR(40) NOT NULL DEFAULT '',
+  INDEX idx_sessoes_usuario (usuario_id, encerrada_em)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS dispositivos (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  usuario_id INT UNSIGNED NOT NULL,
+  token_hash CHAR(64) NOT NULL UNIQUE,
+  descricao VARCHAR(120) NOT NULL DEFAULT '',
+  criado_em DATETIME NOT NULL,
+  ultimo_uso DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci

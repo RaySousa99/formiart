@@ -30,6 +30,10 @@ if (is_dir($arquivo)) {
         if (is_file(rtrim($arquivo, '/') . '/' . $indice)) { $caminho = rtrim($caminho, '/') . '/' . $indice; $arquivo = __DIR__ . $caminho; break; }
     }
 }
+// O arquivo pedido precisa estar DENTRO da pasta do projeto (defesa extra contra ../)
+$real = realpath($arquivo);
+$raiz = realpath(__DIR__);
+if ($real !== false && !str_starts_with(str_replace('\\', '/', $real) . '/', str_replace('\\', '/', (string) $raiz) . '/')) $negar();
 if (is_file($arquivo)) {
     $php = preg_match('#^/painel/[a-z0-9\-]+\.php$#', $caminho) || preg_match('#^/api/(orcamento|desafio)\.php$#', $caminho);
     $estatico = preg_match('#\.(html|css|js|woff2|webp|png|jpe?g|svg|ico|webmanifest)$#i', $caminho)

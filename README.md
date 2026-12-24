@@ -54,11 +54,13 @@ formiart/
 │   ├── src/              ← Banco, Seguranca, Humano (robôs e IAs), Autenticacao, Totp, Fotos, Instagram, Ajustes, Conteudo, Integridade, Registro
 │   ├── dados/fotos/      ← fotos originais (PRIVADAS; só vão para o site as que estão em uso)
 │   ├── sql/              ← tabelas (MySQL e SQLite para testes)
-│   └── bin/              ← comandos: criar-admin, gerar-manifesto, verificar-integridade, trancar-arquivos
+│   └── bin/              ← comandos: criar-admin, gerar-manifesto, verificar-integridade, trancar-arquivos, backup, restaurar, redefinir-2fa
 ├── painel/               ← telas do painel (login, resumo, pedidos, fotos, perguntas, textos, segurança, conta)
 │   ├── foto.php          ← mostra fotos privadas só para quem está logado
 │   └── assets/fotos.js   ← prévia, conversão para WebP, editor de fotos e Instagram
 ├── servidor-local.php    ← servidor seguro para testar no computador (bloqueia app/ e arquivos internos)
+├── testes/seguranca.php  ← 118 testes automáticos de segurança: php testes/seguranca.php
+├── RELATORIO-SEGURANCA.md ← auditoria, proteções e resultados dos testes
 ├── api/orcamento.php     ← recebe o formulário do site (só pessoas)
 ├── api/desafio.php       ← entrega a prova humana do formulário
 ├── robots.txt, ai.txt    ← proíbem robôs de IA (também bloqueados no .htaccess)

@@ -63,6 +63,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 
     if ($acao === '2fa_desativar' && conferirSenhaAtual($u)) {
+        // Senha + código do app (ou de recuperação): quem roubou a sessão e a senha não desliga o 2FA
+        $segredo = Seguranca::decifrar((string) $u['totp_segredo']);
+        $codigo = trim((string) ($_POST['codigo'] ?? ''));
+        $passo = $segredo ? Totp::verificar($segredo, $codigo, (int) $u['totp_ultimo_passo']) : null;
+        $hashes = json_decode((string) $u['codigos_recuperacao'], true) ?: [];
+        $recuperacao = preg_match('/^[0-9A-F]{5}-[0-9A-F]{5}$/', strtoupper($codigo)) && array_filter($hashes, fn($h) => password_verify(strtoupper($codigo), $h));
+        if ($passo === null && !$recuperacao) {
+            Seguranca::registrarTentativa('reauth:' . $u['id']);
+            Registro::acao('2fa_desativar_negado', 'Código do app incorreto', null, 'negado');
+            avisar('Código do app incorreto. O 2FA continua ativo.', 'erro');
+            redirecionar('conta.php');
+        }
         Banco::q('UPDATE usuarios SET totp_segredo = NULL, totp_ativo = 0, totp_ultimo_passo = 0, codigos_recuperacao = NULL WHERE id = ?', [$u['id']]);
         Autenticacao::invalidarOutrasSessoes((int) $u['id']);
         Registro::acao('2fa_desativado');
@@ -108,9 +120,18 @@ topo('Minha conta', $u, 'conta');
         <label class="campo">Senha atual<input type="password" name="senha_atual" required autocomplete="current-password"></label>
         <div class="acoes">
           <button class="botao botao--linha" type="submit" name="acao" value="novos_codigos">Gerar novos códigos</button>
-          <button class="botao botao--perigo" type="submit" name="acao" value="2fa_desativar" data-confirmar-botao="Desativar a verificação em duas etapas deixa a conta menos protegida. Continuar?">Desativar</button>
         </div>
       </form>
+      <details class="desativar-2fa">
+        <summary class="link-acao link-acao--perigo">Desativar a verificação em duas etapas</summary>
+        <form method="post" class="formulario">
+          <?= Seguranca::campoCsrf() ?><input type="hidden" name="acao" value="2fa_desativar">
+          <p class="dica">Para desativar, confirme a senha <strong>e</strong> o código atual do app (ou um código de recuperação).</p>
+          <label class="campo">Senha atual<input type="password" name="senha_atual" required autocomplete="current-password"></label>
+          <label class="campo">Código do app<input name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="11" required class="campo--codigo"></label>
+          <button class="botao botao--perigo" type="submit" data-confirmar-botao="Desativar a verificação em duas etapas deixa a conta menos protegida. Continuar?">Desativar</button>
+        </form>
+      </details>
     <?php elseif ($configurando): ?>
       <ol class="passos">
         <li>Instale um app autenticador no celular (Google Authenticator, Microsoft Authenticator ou Authy).</li>

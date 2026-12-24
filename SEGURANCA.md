@@ -1,5 +1,7 @@
 # Segurança — o que protege o site e o painel
 
+Relatório completo da auditoria e dos testes: [RELATORIO-SEGURANCA.md](RELATORIO-SEGURANCA.md). Para testar: `php testes/seguranca.php`.
+
 ## Site público
 
 | Ameaça | Proteção |

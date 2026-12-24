@@ -26,6 +26,9 @@ CREATE TABLE IF NOT EXISTS registro (
   acao TEXT NOT NULL,
   detalhe TEXT NOT NULL DEFAULT '',
   ip TEXT NOT NULL DEFAULT '',
+  sessao TEXT NOT NULL DEFAULT '',
+  resultado TEXT NOT NULL DEFAULT 'ok',
+  assinatura TEXT NOT NULL DEFAULT '',
   quando TEXT NOT NULL
 );
 
@@ -108,4 +111,26 @@ CREATE TABLE IF NOT EXISTS ajustes (
   chave TEXT PRIMARY KEY,
   valor TEXT NOT NULL,
   atualizado_em TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sessoes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  usuario_id INTEGER NOT NULL,
+  token_hash TEXT NOT NULL UNIQUE,
+  dispositivo TEXT NOT NULL DEFAULT '',
+  ip TEXT NOT NULL DEFAULT '',
+  criada_em TEXT NOT NULL,
+  ultimo_uso TEXT NOT NULL,
+  encerrada_em TEXT NULL,
+  motivo TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_sessoes_usuario ON sessoes (usuario_id, encerrada_em);
+
+CREATE TABLE IF NOT EXISTS dispositivos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  usuario_id INTEGER NOT NULL,
+  token_hash TEXT NOT NULL UNIQUE,
+  descricao TEXT NOT NULL DEFAULT '',
+  criado_em TEXT NOT NULL,
+  ultimo_uso TEXT NOT NULL
 )

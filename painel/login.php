@@ -17,7 +17,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $r = Autenticacao::verificar2fa((string) ($_POST['codigo'] ?? ''));
         if ($r === 'ok') redirecionar('index.php');
         $erro = match ($r) {
-            'bloqueado' => 'Muitas tentativas. Espere 15 minutos.',
+            'bloqueado' => 'Muitas tentativas. Por segurança, o acesso foi pausado por alguns minutos.',
             'expirou'   => 'O tempo para digitar o código acabou. Entre de novo.',
             default     => 'Código incorreto. Confira o app autenticador.',
         };
@@ -27,7 +27,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if ($r === 'ok') redirecionar('index.php');
         if ($r === '2fa') $etapa = '2fa';
         $erro = match ($r) {
-            'bloqueado' => 'Muitas tentativas erradas. Por segurança, espere 15 minutos.',
+            'bloqueado' => 'Muitas tentativas erradas. Por segurança, o acesso foi pausado por alguns minutos.',
             'invalido'  => 'Usuário ou senha incorretos.',
             default     => '',
         };
