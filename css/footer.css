@@ -20,3 +20,5 @@
   font-size: 14px;
 }
 .footer__base a { color: var(--laranja); font-weight: 700; }
+.footer__servicos { flex-direction: column; gap: 10px; }
+.footer__servicos::before { content: "Serviços"; font-family: var(--fonte-titulo); font-size: 13px; letter-spacing: .02em; color: rgba(255, 255, 255, .55); }

@@ -94,3 +94,5 @@
 .bloco--com-foto:hover .bloco__fundo { transform: scale(1.05); }
 .bloco--com-foto.bloco--boiserie, .bloco--com-foto.bloco--boiserie:hover { box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .bloco--com-foto:hover .bloco__fundo { transform: none; } }
+/* Link "Ver ..." em bloco claro (sem foto): laranja com contraste para texto */
+.bloco:not(.bloco--com-foto):not(.bloco--escuro):not(.bloco--laranja) .bloco__link { color: var(--laranja-texto); }

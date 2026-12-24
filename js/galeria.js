@@ -17,6 +17,8 @@
   var visiveis = [];
   // Na página inicial mostra só as últimas obras (data-limite); a página obras.html mostra todas
   var limite = parseInt(grade.getAttribute('data-limite'), 10) || 0;
+  // Home e páginas de serviço: todas do mesmo tamanho, para a grade fechar sem buraco
+  var uniforme = !!limite || grade.hasAttribute('data-uniforme');
   // Fotos do próprio site têm versões menores (-480 e -960): o celular baixa a pequena, a tela grande a média
   var COM_VERSOES = /^assets\/img\/obra-[a-z0-9\-]+\.webp$/i;
   var TAMANHOS = '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px';
@@ -37,7 +39,7 @@
   function criarObra(obra, indice) {
     var fig = document.createElement('figure');
     // Na home (com limite) todas do mesmo tamanho, para a grade fechar sem buraco
-    fig.className = 'obra' + (obra.alta && !limite ? ' obra--alta' : '') + (obra.video ? ' obra--video' : '');
+    fig.className = 'obra' + (obra.alta && !uniforme ? ' obra--alta' : '') + (obra.video ? ' obra--video' : '');
 
     if (obra.video && VIDEO_VALIDO.test(obra.video)) {
       var v = document.createElement('video');
@@ -90,9 +92,17 @@
     return fig;
   }
 
+  // Páginas de serviço: data-categoria="rodape" mostra só aquele serviço;
+  // data-fotos="ornamentos,sala-reuniao" escolhe fotos pelo nome do arquivo
+  var soCategoria = grade.getAttribute('data-categoria') || '';
+  var soFotos = (grade.getAttribute('data-fotos') || '').split(',').filter(Boolean);
   function obras() {
     var lista = (window.FORMI_DADOS && window.FORMI_DADOS.obras) || [];
-    return lista.filter(function (o) { return o && CATEGORIAS.indexOf(o.categoria) !== -1; });
+    return lista.filter(function (o) {
+      if (!o || CATEGORIAS.indexOf(o.categoria) === -1) return false;
+      if (soFotos.length) return soFotos.some(function (n) { return (o.foto || '').indexOf(n) !== -1; });
+      return !soCategoria || o.categoria === soCategoria;
+    });
   }
 
   function mostrar(categoria) {

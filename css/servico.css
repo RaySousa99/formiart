@@ -1,0 +1,43 @@
+/* =========================================================
+   PÁGINAS DE SERVIÇO — rodapes.html, roda-teto.html, ripados.html,
+   piso-vinilico.html e boiseries.html
+   ========================================================= */
+.servico-topo { padding-top: calc(var(--altura-header) + 56px); }
+.servico-topo__grade { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 56px; align-items: center; }
+.migalhas { font-size: 14px; color: var(--tinta-suave); margin-bottom: 20px; }
+.migalhas a { color: var(--tinta-2); font-weight: 600; }
+.migalhas a:hover { color: var(--laranja-texto); }
+.migalhas span[aria-current] { color: var(--tinta); font-weight: 700; }
+.servico-topo__titulo { font-size: clamp(40px, 6vw, 76px); }
+.servico-topo__lead { margin: 24px 0 32px; font-size: 19px; line-height: 1.6; color: var(--tinta-2); max-width: 56ch; }
+.servico-topo__acoes { display: flex; flex-wrap: wrap; gap: 12px; }
+.servico-topo__foto { margin: 0; border-radius: 200px 200px var(--raio) var(--raio); overflow: hidden; aspect-ratio: 4 / 5; background: var(--gesso-2); box-shadow: 0 30px 60px -30px rgba(22, 22, 22, .45); }
+.servico-topo__foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.servico-info { padding-top: 0; }
+.servico-info__grade { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; padding-top: 56px; border-top: 1px solid var(--linha); }
+.titulo--menor { font-size: clamp(26px, 3vw, 36px); margin-bottom: 24px; }
+.servico-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.servico-lista li { position: relative; padding: 14px 16px 14px 44px; background: var(--branco); border-radius: 12px; font-weight: 600; }
+.servico-lista li::before { content: ""; position: absolute; left: 18px; top: 50%; width: 12px; height: 2px; background: var(--laranja); }
+.servico-cuidados { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
+.servico-cuidados h3 { font-family: var(--fonte-titulo); font-size: 20px; margin: 0 0 4px; }
+.servico-cuidados p { margin: 0; color: var(--tinta-suave); line-height: 1.6; }
+.servico__nota { margin-top: 20px; padding: 16px; border-left: 3px solid var(--laranja); background: var(--branco); border-radius: 0 12px 12px 0; }
+
+.pagina-servico .faq .titulo { margin-bottom: 32px; }
+.pagina-servico .faq__lista { max-width: 820px; }
+
+.outros-servicos { margin-top: 56px; }
+.outros-servicos h2 { font-family: var(--fonte-titulo); font-size: 22px; margin: 0 0 16px; }
+.outros-servicos ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.outros-servicos a { display: inline-flex; padding: 10px 18px; border: 2px solid var(--tinta); border-radius: 999px; font-weight: 700; transition: background .2s, color .2s; }
+.outros-servicos a:hover { background: var(--tinta); color: var(--gesso); }
+.outros-servicos a[aria-current] { background: var(--tinta); color: var(--gesso); }
+
+@media (max-width: 900px) {
+  .servico-topo { padding-top: calc(var(--altura-header) + 24px); }
+  .servico-topo__grade, .servico-info__grade { grid-template-columns: 1fr; gap: 36px; }
+  .servico-topo__foto { max-width: 520px; aspect-ratio: 4 / 4.4; }
+  .servico-topo__lead { font-size: 17px; }
+}
