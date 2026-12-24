@@ -628,3 +628,21 @@ small { font-size: 13px; }
 .contas-lista li { display: block; }
 .contas-lista li > span, .contas-lista li > small { display: block; margin-top: 2px; }
 .contas-lista code { margin-left: 4px; }
+
+/* ---------- Paginação ---------- */
+.paginacao { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--linha); font-size: .9rem; }
+.paginacao__info { color: var(--suave); }
+.paginacao__links { display: flex; flex-wrap: wrap; gap: 4px; }
+.paginacao__links a, .paginacao__links span { min-width: 36px; height: 36px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: 600; }
+.paginacao__links a { color: var(--carvao); border: 1px solid var(--linha); background: var(--branco); text-decoration: none; }
+.paginacao__links a:hover { border-color: var(--carvao); }
+.paginacao__links a:focus-visible { outline: 2px solid var(--laranja); outline-offset: 2px; }
+.paginacao__atual { background: var(--carvao); color: #fff; }
+.paginacao__off { color: var(--apagado); }
+.paginacao__pulo { color: var(--suave); min-width: 20px !important; padding: 0 !important; }
+.mais-itens { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--linha); font-size: .88rem; color: var(--suave); }
+.mais-itens a { font-weight: 700; color: var(--tinta); }
+.lugar__img { position: relative; text-align: center; padding: 0; }
+.lugar__img > span:only-child { padding: 8px; }
+.lugar__selo { position: absolute; left: 6px; bottom: 6px; padding: 2px 8px; border-radius: 999px; background: rgba(25, 25, 26, .78); color: #fff; font-size: 11px; font-weight: 700; }
+.lugar__selo--padrao { background: rgba(255, 255, 255, .92); color: var(--tinta); }

@@ -96,3 +96,42 @@ function formatarData(?string $data): string
     $t = strtotime($data);
     return $t ? date('d/m/Y H:i', $t) : '—';
 }
+
+/**
+ * Página atual de uma lista: devolve [página, total de páginas, a partir de qual item].
+ * Lê ?pagina= da URL e nunca passa do limite.
+ */
+function paginaAtual(int $total, int $porPagina): array
+{
+    $paginas = max(1, (int) ceil($total / max(1, $porPagina)));
+    $pagina = min($paginas, max(1, (int) ($_GET['pagina'] ?? 1)));
+    return [$pagina, $paginas, ($pagina - 1) * $porPagina];
+}
+
+/** Navegação "Anterior 1 … 4 5 6 … 20 Próxima" que mantém os filtros da página. */
+function navPaginas(int $pagina, int $paginas, int $total, int $porPagina, string $arquivo, array $params = [], string $ancora = ''): string
+{
+    if ($total === 0) return '';
+    $de = ($pagina - 1) * $porPagina + 1;
+    $ate = min($total, $pagina * $porPagina);
+    $html = '<nav class="paginacao" aria-label="Páginas"><span class="paginacao__info">' . $de . '–' . $ate . ' de ' . $total . '</span>';
+    if ($paginas <= 1) return $html . '</nav>';
+    $link = function (int $n) use ($arquivo, $params, $ancora): string {
+        $q = array_filter($params, fn($v) => $v !== '' && $v !== null && $v !== 0);
+        if ($n > 1) $q['pagina'] = $n;
+        return e($arquivo . ($q ? '?' . http_build_query($q) : '') . ($ancora ? '#' . $ancora : ''));
+    };
+    $html .= '<div class="paginacao__links">';
+    $html .= $pagina > 1 ? '<a href="' . $link($pagina - 1) . '" rel="prev">‹ Anterior</a>' : '<span class="paginacao__off">‹ Anterior</span>';
+    $mostrar = array_unique([1, $pagina - 1, $pagina, $pagina + 1, $paginas]);
+    sort($mostrar);
+    $antes = 0;
+    foreach ($mostrar as $n) {
+        if ($n < 1 || $n > $paginas) continue;
+        if ($antes && $n > $antes + 1) $html .= '<span class="paginacao__pulo">…</span>';
+        $html .= $n === $pagina ? '<span class="paginacao__atual" aria-current="page">' . $n . '</span>' : '<a href="' . $link($n) . '">' . $n . '</a>';
+        $antes = $n;
+    }
+    $html .= $pagina < $paginas ? '<a href="' . $link($pagina + 1) . '" rel="next">Próxima ›</a>' : '<span class="paginacao__off">Próxima ›</span>';
+    return $html . '</div></nav>';
+}

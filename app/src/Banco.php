@@ -100,17 +100,21 @@ final class Banco
         } catch (PDOException $e) {
             $versao = 0; // tabela de ajustes ainda não existe
         }
-        if ($versao >= 5) return;
+        if ($versao >= 6) return;
         self::instalarEsquema();
         if ($versao < 2) self::migrarV2();
         if ($versao < 3) self::migrarV3();
         if ($versao < 4) self::migrarV4();
         // v5: perguntas que ainda estavam com a resposta de exemplo [ ... ] recebem a resposta pronta
-        foreach (Conteudo::PERGUNTAS_SITE as [$pg, $resp]) {
-            self::q("UPDATE perguntas SET resposta = ? WHERE pergunta = ? AND resposta LIKE '%[%'", [$resp, $pg]);
+        if ($versao < 5) {
+            foreach (Conteudo::PERGUNTAS_SITE as [$pg, $resp]) {
+                self::q("UPDATE perguntas SET resposta = ? WHERE pergunta = ? AND resposta LIKE '%[%'", [$resp, $pg]);
+            }
         }
+        // v6: e-mail de cada administrador (Minha conta)
+        if (!self::temColuna('usuarios', 'email')) self::pdo()->exec('ALTER TABLE usuarios ADD COLUMN email ' . (self::driver() === 'sqlite' ? 'TEXT' : 'VARCHAR(190)') . ' NULL');
         self::q('DELETE FROM ajustes WHERE chave = ?', ['esquema']);
-        self::q('INSERT INTO ajustes (chave, valor, atualizado_em) VALUES (?, ?, ?)', ['esquema', '5', self::agora()]);
+        self::q('INSERT INTO ajustes (chave, valor, atualizado_em) VALUES (?, ?, ?)', ['esquema', '6', self::agora()]);
     }
 
     private static function migrarV4(): void

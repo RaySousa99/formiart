@@ -24,6 +24,22 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     Seguranca::exigirPostSeguro();
     $acao = $_POST['acao'] ?? '';
 
+    if ($acao === 'dados' && conferirSenhaAtual($u)) {
+        $nome = Seguranca::texto($_POST['nome'] ?? '', 80);
+        $email = mb_strtolower(trim((string) ($_POST['email'] ?? '')));
+        if (mb_strlen($nome) < 2) avisar('Informe seu nome.', 'erro');
+        elseif ($email !== '' && (strlen($email) > 190 || !filter_var($email, FILTER_VALIDATE_EMAIL))) avisar('Esse e-mail não parece certo. Confira e tente de novo.', 'erro');
+        else {
+            Banco::q('UPDATE usuarios SET nome = ?, email = ? WHERE id = ?', [$nome, $email === '' ? null : $email, $u['id']]);
+            $mudou = [];
+            if ($nome !== $u['nome']) $mudou[] = 'nome';
+            if ($email !== (string) ($u['email'] ?? '')) $mudou[] = 'e-mail';
+            Registro::acao('conta_dados', $mudou ? 'Alterou ' . implode(' e ', $mudou) : 'Salvou sem mudanças');
+            avisar($mudou ? 'Seus dados foram atualizados.' : 'Nada mudou.');
+        }
+        redirecionar('conta.php');
+    }
+
     if ($acao === 'senha' && conferirSenhaAtual($u)) {
         $nova = (string) ($_POST['senha_nova'] ?? '');
         if ($nova !== (string) ($_POST['senha_repetir'] ?? '')) avisar('As senhas novas não conferem.', 'erro');
@@ -110,6 +126,18 @@ topo('Minha conta', $u, 'conta');
 <?php endif; ?>
 
 <div class="colunas">
+  <section class="cartao">
+    <h2>Meus dados</h2>
+    <form method="post" class="formulario">
+      <?= Seguranca::campoCsrf() ?><input type="hidden" name="acao" value="dados">
+      <p class="dica">Usuário para entrar: <strong><?= e($u['usuario']) ?></strong> (não muda).</p>
+      <label class="campo">Nome<input name="nome" value="<?= e($u['nome']) ?>" required minlength="2" maxlength="80" autocomplete="name"></label>
+      <label class="campo">E-mail <small>(opcional)</small><input type="email" name="email" value="<?= e($u['email'] ?? '') ?>" maxlength="190" autocomplete="email" placeholder="voce@exemplo.com.br"></label>
+      <label class="campo">Senha atual <small>(para confirmar que é você)</small><input type="password" name="senha_atual" required autocomplete="current-password"></label>
+      <button class="botao botao--laranja" type="submit">Salvar meus dados</button>
+    </form>
+  </section>
+
   <section class="cartao">
     <h2>Verificação em duas etapas</h2>
     <?php if ((int) $u['totp_ativo']): ?>

@@ -73,7 +73,10 @@ $filtro = [
     'tipo'    => in_array($_GET['tipo'] ?? '', ['seguranca', 'negado'], true) ? $_GET['tipo'] : '',
     'busca'   => Seguranca::texto($_GET['busca'] ?? '', 60),
 ];
-$eventos = Registro::recentes(300, $filtro);
+const POR_PAGINA_REGISTRO = 25;
+$totalEventos = Registro::contar($filtro);
+[$paginaReg, $paginasReg, $inicioReg] = paginaAtual($totalEventos, POR_PAGINA_REGISTRO);
+$eventos = Registro::recentes(POR_PAGINA_REGISTRO, $filtro, $inicioReg);
 $cadeia = Registro::verificar();
 $contas = Banco::todos('SELECT id, nome, usuario, totp_ativo, ultimo_login_em, ultimo_login_ip, codigos_recuperacao FROM usuarios ORDER BY id');
 $sessoes = Autenticacao::sessoesAbertas();
@@ -83,7 +86,7 @@ $emailAlertas = (string) cfg('email_alertas', '');
 $nomes = [
     'login' => 'Entrou', 'logout' => 'Saiu', 'login_falhou' => 'Senha errada', 'login_bloqueado' => 'Login bloqueado',
     '2fa_falhou' => 'Código 2FA errado', '2fa_ativado' => '2FA ativado', '2fa_desativado' => '2FA desativado',
-    '2fa_recuperacao' => 'Usou código de recuperação', 'senha_trocada' => 'Trocou a senha', 'bloqueio_csrf' => 'Formulário falso bloqueado',
+    '2fa_recuperacao' => 'Usou código de recuperação', 'senha_trocada' => 'Trocou a senha', 'conta_dados' => 'Alterou os dados da conta', 'bloqueio_csrf' => 'Formulário falso bloqueado',
     'bloqueio_origem' => 'Envio de outro site bloqueado', 'manifesto_gerado' => 'Arquivos aprovados', 'integridade_alerta' => 'Arquivos alterados',
     'robo_bloqueado' => 'Robô ou IA bloqueado', 'foto_enviada' => 'Enviou foto', 'foto_editada' => 'Editou dados da foto', 'foto_reeditada' => 'Editou a imagem',
     'foto_excluida' => 'Excluiu foto', 'foto_galeria' => 'Galeria', 'lugar_definido' => 'Foto em lugar do site', 'lugar_removido' => 'Tirou foto de lugar do site',
@@ -236,14 +239,14 @@ topo('Segurança', $u, 'seguranca');
   <?php endif; ?>
 </section>
 
-<section class="cartao">
+<section class="cartao" id="registro">
   <div class="cartao__topo"><h2>Registro de atividades</h2></div>
   <?php if ($cadeia['ok']): ?>
     <p class="estado estado--ok">Registro íntegro: <?= (int) $cadeia['total'] ?> linhas assinadas, nenhuma alterada ou apagada.</p>
   <?php else: ?>
     <p class="estado estado--erro">O registro foi adulterado direto no banco: <?= e($cadeia['problema']) ?> Alguém com acesso ao banco mexeu nele. Troque a senha do banco na Hostinger.</p>
   <?php endif; ?>
-  <form method="get" class="filtros-registro">
+  <form method="get" class="filtros-registro" action="seguranca.php#registro">
     <label class="campo">Quem<select name="quem"><option value="0">Todos</option><?php foreach ($contas as $c): ?><option value="<?= (int) $c['id'] ?>"<?= $filtro['usuario'] === (int) $c['id'] ? ' selected' : '' ?>><?= e($c['nome']) ?></option><?php endforeach; ?></select></label>
     <label class="campo">Tipo<select name="tipo"><option value="">Tudo</option><option value="seguranca"<?= $filtro['tipo'] === 'seguranca' ? ' selected' : '' ?>>Só segurança</option><option value="negado"<?= $filtro['tipo'] === 'negado' ? ' selected' : '' ?>>Só negados e bloqueados</option></select></label>
     <label class="campo">Buscar<input name="busca" value="<?= e($filtro['busca']) ?>" maxlength="60" placeholder="ação, detalhe ou IP"></label>
@@ -267,5 +270,7 @@ topo('Segurança', $u, 'seguranca');
       </tbody>
     </table>
   </div>
+  <?php if (!$eventos): ?><p class="vazio">Nada encontrado com esses filtros.</p><?php endif; ?>
+  <?= navPaginas($paginaReg, $paginasReg, $totalEventos, POR_PAGINA_REGISTRO, 'seguranca.php', ['quem' => $filtro['usuario'], 'tipo' => $filtro['tipo'], 'busca' => $filtro['busca']], 'registro') ?>
 </section>
 <?php fim();

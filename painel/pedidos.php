@@ -73,18 +73,29 @@ $busca = mb_strtolower(Seguranca::texto($_GET['q'] ?? '', 60));
 $contagem = ['' => 0];
 foreach (Banco::todos('SELECT status, COUNT(*) n FROM pedidos GROUP BY status') as $c) { $contagem[$c['status']] = (int) $c['n']; $contagem[''] += (int) $c['n']; }
 
-$pedidos = array_map('abrirPedido', $filtro
-    ? Banco::todos('SELECT * FROM pedidos WHERE status = ? ORDER BY id DESC LIMIT 500', [$filtro])
-    : Banco::todos('SELECT * FROM pedidos ORDER BY id DESC LIMIT 500'));
-if ($busca !== '') {
+const POR_PAGINA_PEDIDOS = 15;
+if ($busca === '') {
+    // Sem busca: o banco já entrega só a página pedida
+    $totalPedidos = $filtro ? ($contagem[$filtro] ?? 0) : $contagem[''];
+    [$pagina, $paginas, $inicio] = paginaAtual($totalPedidos, POR_PAGINA_PEDIDOS);
+    $sql = 'SELECT * FROM pedidos' . ($filtro ? ' WHERE status = ?' : '') . ' ORDER BY id DESC LIMIT ' . POR_PAGINA_PEDIDOS . ' OFFSET ' . $inicio;
+    $pedidos = array_map('abrirPedido', Banco::todos($sql, $filtro ? [$filtro] : []));
+} else {
+    // Com busca: os dados dos clientes ficam cifrados no banco, então a busca é feita aqui, depois de abrir
+    $pedidos = array_map('abrirPedido', $filtro
+        ? Banco::todos('SELECT * FROM pedidos WHERE status = ? ORDER BY id DESC LIMIT 3000', [$filtro])
+        : Banco::todos('SELECT * FROM pedidos ORDER BY id DESC LIMIT 3000'));
     $digitos = preg_replace('/\D/', '', $busca) ?? '';
     $pedidos = array_values(array_filter($pedidos, fn($p) =>
         str_contains(mb_strtolower($p['nome'] . ' ' . $p['telefone'] . ' ' . $p['local'] . ' ' . $p['servicos'] . ' ' . $p['mensagem'] . ' ' . $p['nota']), $busca)
         || (strlen($digitos) >= 4 && str_contains((string) preg_replace('/\D/', '', $p['telefone']), $digitos))));
+    $totalPedidos = count($pedidos);
+    [$pagina, $paginas, $inicio] = paginaAtual($totalPedidos, POR_PAGINA_PEDIDOS);
+    $pedidos = array_slice($pedidos, $inicio, POR_PAGINA_PEDIDOS);
 }
 $verLinha = isset($_GET['ver']) ? Banco::um('SELECT * FROM pedidos WHERE id = ?', [(int) $_GET['ver']]) : null;
 $ver = $verLinha ? abrirPedido($verLinha) : null;
-$sufixo = ($filtro ? '&status=' . rawurlencode($filtro) : '') . ($busca !== '' ? '&q=' . rawurlencode($busca) : '');
+$sufixo = ($filtro ? '&status=' . rawurlencode($filtro) : '') . ($busca !== '' ? '&q=' . rawurlencode($busca) : '') . ($pagina > 1 ? '&pagina=' . $pagina : '');
 
 function haQuanto(string $data): string
 {
@@ -137,6 +148,7 @@ topo('Pedidos', $u, 'pedidos');
         <?php endforeach; ?>
       </ul>
     <?php endif; ?>
+    <?= navPaginas($pagina, $paginas, $totalPedidos, POR_PAGINA_PEDIDOS, 'pedidos.php', ['status' => $filtro, 'q' => $busca]) ?>
   </section>
 
   <section class="cartao pedido">

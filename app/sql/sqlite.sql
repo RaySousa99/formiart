@@ -2,6 +2,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   nome TEXT NOT NULL,
   usuario TEXT NOT NULL UNIQUE,
+  email TEXT NULL,
   senha_hash TEXT NOT NULL,
   totp_segredo TEXT NULL,
   totp_ativo INTEGER NOT NULL DEFAULT 0,

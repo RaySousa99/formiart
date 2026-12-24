@@ -541,11 +541,18 @@ topo('Fotos', $u, 'fotos');
 
 <?php elseif ($aba === 'lugares'): ?>
 <!-- =================== LUGARES =================== -->
-<p class="dica">Escolha qual foto aparece em cada parte do site. Lugar sem foto mostra o desenho padrão da página.</p>
+<p class="dica">Estas são as fotos que aparecem agora em cada parte do site. Para trocar, escolha uma foto da sua biblioteca ou envie uma nova.</p>
 <div class="lugares">
-  <?php foreach (Conteudo::LUGARES as $k => [$nome, $onde, $formato]): $atual = isset($lugares[$k]) ? ($porId[$lugares[$k]] ?? null) : null; ?>
+  <?php foreach (Conteudo::LUGARES as $k => [$nome, $onde, $formato]):
+    $atual = isset($lugares[$k]) ? ($porId[$lugares[$k]] ?? null) : null;
+    $padrao = !$atual && isset(Conteudo::LUGARES_PADRAO[$k]) && is_file(rtrim((string) cfg('pasta_site'), '/') . '/assets/img/' . Conteudo::LUGARES_PADRAO[$k])
+        ? '../assets/img/' . preg_replace('/\.webp$/', '-480.webp', Conteudo::LUGARES_PADRAO[$k]) : null; ?>
   <section class="cartao lugar" id="lugar-<?= e($k) ?>">
-    <div class="lugar__img"><?php if ($atual): ?><img src="<?= e(Fotos::urlPainel($atual)) ?>" alt="<?= e($atual['titulo']) ?>" loading="lazy"><?php else: ?><span>Sem foto</span><?php endif; ?></div>
+    <div class="lugar__img">
+      <?php if ($atual): ?><img src="<?= e(Fotos::urlPainel($atual)) ?>" alt="<?= e($atual['titulo']) ?>" loading="lazy"><span class="lugar__selo">Escolhida no painel</span>
+      <?php elseif ($padrao): ?><img src="<?= e($padrao) ?>" alt="Foto que já vem no site" loading="lazy"><span class="lugar__selo lugar__selo--padrao">Foto do site</span>
+      <?php else: ?><span>Sem foto: mostra só a cor do bloco</span><?php endif; ?>
+    </div>
     <div class="lugar__corpo">
       <h2><?= e($nome) ?></h2>
       <p class="dica"><?= e($onde) ?> Formato ideal: <?= e($formato) ?>.</p>

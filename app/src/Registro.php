@@ -120,7 +120,26 @@ final class Registro
     }
 
     /** Consulta com filtros: usuario (id), tipo ('seguranca'|'negado'|''), busca (texto). */
-    public static function recentes(int $limite = 100, array $filtro = []): array
+    public static function recentes(int $limite = 100, array $filtro = [], int $inicio = 0): array
+    {
+        [$sqlOnde, $p] = self::onde($filtro);
+        return Banco::todos(
+            'SELECT r.*, u.nome AS usuario_nome FROM registro r LEFT JOIN usuarios u ON u.id = r.usuario_id'
+            . $sqlOnde
+            . ' ORDER BY r.id DESC LIMIT ' . max(1, min(1000, $limite)) . ' OFFSET ' . max(0, $inicio),
+            $p
+        );
+    }
+
+    /** Quantas linhas o filtro encontra (para a paginação). */
+    public static function contar(array $filtro = []): int
+    {
+        [$sqlOnde, $p] = self::onde($filtro);
+        return (int) Banco::valor('SELECT COUNT(*) FROM registro r' . $sqlOnde, $p);
+    }
+
+    /** Monta o WHERE dos filtros do registro: [sql, parâmetros]. */
+    private static function onde(array $filtro): array
     {
         $onde = [];
         $p = [];
@@ -136,12 +155,7 @@ final class Registro
             $b = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], (string) $filtro['busca']) . '%';
             array_push($p, $b, $b, $b);
         }
-        return Banco::todos(
-            'SELECT r.*, u.nome AS usuario_nome FROM registro r LEFT JOIN usuarios u ON u.id = r.usuario_id'
-            . ($onde ? ' WHERE ' . implode(' AND ', $onde) : '')
-            . ' ORDER BY r.id DESC LIMIT ' . max(1, min(1000, $limite)),
-            $p
-        );
+        return [$onde ? ' WHERE ' . implode(' AND ', $onde) : '', $p];
     }
 
     /**

@@ -13,7 +13,9 @@ $totalFotos = (int) Banco::valor('SELECT COUNT(*) FROM fotos');
 $lugares = Fotos::lugares();
 $perguntas = Banco::todos('SELECT resposta FROM perguntas WHERE ativo = 1');
 $semResposta = count(array_filter($perguntas, fn($p) => preg_match('/\[[^\]]+\]/', $p['resposta'])));
-$ultimos = array_map(function ($p) { $p['nome'] = Seguranca::decifrarDado($p['nome']); return $p; }, Banco::todos('SELECT id, nome, servicos, status, criado_em FROM pedidos ORDER BY id DESC LIMIT 5'));
+const ULTIMOS_PEDIDOS = 5; // quantos pedidos o resumo mostra; o resto fica em Pedidos
+$totalPedidos = (int) Banco::valor('SELECT COUNT(*) FROM pedidos');
+$ultimos = array_map(function ($p) { $p['nome'] = Seguranca::decifrarDado($p['nome']); return $p; }, Banco::todos('SELECT id, nome, servicos, status, criado_em FROM pedidos ORDER BY id DESC LIMIT ' . ULTIMOS_PEDIDOS));
 $fotosRecentes = Banco::todos('SELECT * FROM fotos ORDER BY id DESC LIMIT 6');
 $integridade = Integridade::verificar();
 $acessos = Banco::todos("SELECT r.quando, r.ip, u.nome FROM registro r LEFT JOIN usuarios u ON u.id = r.usuario_id WHERE r.acao = 'login' ORDER BY r.id DESC LIMIT 4");
@@ -64,7 +66,7 @@ topo('Resumo', $u, 'index');
 
 <div class="colunas colunas--resumo">
   <section class="cartao">
-    <div class="cartao__topo"><h2>Últimos pedidos</h2><a href="pedidos.php">Ver todos</a></div>
+    <div class="cartao__topo"><h2>Últimos pedidos</h2><a href="pedidos.php">Ver todos<?= $totalPedidos > ULTIMOS_PEDIDOS ? ' (' . $totalPedidos . ')' : '' ?></a></div>
     <?php if (!$ultimos): ?>
       <p class="vazio">Nenhum pedido ainda. Quando alguém enviar o formulário do site, ele aparece aqui.</p>
     <?php else: ?>
@@ -73,6 +75,7 @@ topo('Resumo', $u, 'index');
           <li><a href="pedidos.php?ver=<?= (int) $p['id'] ?>"><strong><?= e($p['nome']) ?></strong><span><?= e(formatarData($p['criado_em'])) ?> · <?= e($p['servicos'] ?: '—') ?></span></a><span class="etiqueta etiqueta--<?= e($p['status']) ?>"><?= e($STATUS[$p['status']] ?? $p['status']) ?></span></li>
         <?php endforeach; ?>
       </ul>
+      <?php if ($totalPedidos > ULTIMOS_PEDIDOS): ?><p class="mais-itens">Mostrando os <?= ULTIMOS_PEDIDOS ?> mais recentes de <?= $totalPedidos ?>. <a href="pedidos.php">Ver todos os pedidos</a></p><?php endif; ?>
     <?php endif; ?>
   </section>
 

@@ -26,6 +26,16 @@ final class Conteudo
         'servico_boiserie' => ['Serviço: Boiseries', 'Fundo do bloco de Boiseries.', 'Deitada (2:1)'],
     ];
 
+    /** Foto que cada lugar mostra quando o painel não escolheu nenhuma (está fixa no index.html). */
+    public const LUGARES_PADRAO = [
+        'topo'             => 'obra-boiserie-home-office.webp',
+        'servico_rodape'   => 'obra-rodape-pilar-curvo.webp',
+        'servico_rodateto' => 'obra-boiserie-ornamentos.webp',
+        'servico_ripado'   => 'obra-ripado-santa-luzia.webp',
+        'servico_vinilico' => 'obra-vinilico-espinha-sala.webp',
+        'servico_boiserie' => 'obra-boiserie-parede-inteira.webp',
+    ];
+
     /** Fotos que já vêm no site (assets/img). O painel pode importar para gerenciar. [arquivo, título, categoria, etiqueta, destaque] */
     public const FOTOS_SITE = [
         ['obra-boiserie-home-office.webp', 'Boiserie no home office', 'boiserie', 'Boiserie', 1],
