@@ -1,0 +1,10 @@
+{
+  "specVersion": "0.9",
+  "entries": [
+    {
+      "identifier": "urn:air:formiart.com.br:site:mcp",
+      "type": "application/mcp-server-card+json",
+      "url": "https://formiart.com.br/.well-known/mcp/server-card.json"
+    }
+  ]
+}

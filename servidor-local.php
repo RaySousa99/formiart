@@ -21,7 +21,17 @@ $negar = static function (int $codigo = 403): never {
 
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD', 'POST'], true)) $negar(405);
 if (str_contains($caminho, '..') || str_contains($caminho, "\0")) $negar();
-if (preg_match('#(^|/)\.(?!well-known/(security\.txt|tdmrep\.json)$)#', $caminho)) $negar();
+// Servidor MCP de consulta e o cartão dele (como o .htaccess)
+if ($caminho === '/mcp') $caminho = '/api/mcp.php';
+if ($caminho === '/mcp/server-card') $caminho = '/.well-known/mcp/server-card.json';
+if (preg_match('#(^|/)\.(?!well-known/(security\.txt|tdmrep\.json|ai-catalog\.json|mcp/server-card\.json)$)#', $caminho)) $negar();
+if ($caminho === '/.well-known/mcp/server-card.json' || $caminho === '/.well-known/ai-catalog.json') {
+    header('Content-Type: ' . (str_ends_with($caminho, 'server-card.json') ? 'application/mcp-server-card+json' : 'application/json'));
+    header('Access-Control-Allow-Origin: *');
+    header('Cache-Control: public, max-age=3600');
+    readfile(__DIR__ . $caminho);
+    return true;
+}
 if (preg_match('#^/(app|painel/_)#i', $caminho)) $negar();
 
 $arquivo = __DIR__ . $caminho;
@@ -44,7 +54,7 @@ $real = realpath($arquivo);
 $raiz = realpath(__DIR__);
 if ($real !== false && !str_starts_with(str_replace('\\', '/', $real) . '/', str_replace('\\', '/', (string) $raiz) . '/')) $negar();
 if (is_file($arquivo)) {
-    $php = preg_match('#^/painel/[a-z0-9\-]+\.php$#', $caminho) || preg_match('#^/api/(orcamento|desafio)\.php$#', $caminho);
+    $php = preg_match('#^/painel/[a-z0-9\-]+\.php$#', $caminho) || preg_match('#^/api/(orcamento|desafio|mcp)\.php$#', $caminho);
     $estatico = preg_match('#\.(html|css|js|woff2|webp|png|jpe?g|svg|ico|webmanifest|mp4)$#i', $caminho)
         || preg_match('#^/markdown/[a-z0-9\-]+\.md$#', $caminho)
         || preg_match('#^/(conteudo\.json|robots\.txt|ai\.txt|llms\.txt|sitemap\.xml|\.well-known/(security\.txt|tdmrep\.json))$#', $caminho);

@@ -4,6 +4,8 @@
 
 O conteúdo pode ser lido e citado por buscadores e assistentes de IA para responder perguntas. Não pode ser usado para treinar modelos (Content-Signal: ai-train=no). Cada página tem versão em Markdown: troque .html por .md em https://formiart.com.br/markdown/ ou peça com "Accept: text/markdown".
 
+Servidor MCP só de consulta (Streamable HTTP): https://formiart.com.br/mcp — cartão em https://formiart.com.br/.well-known/mcp/server-card.json. Ferramentas: listar_servicos, listar_obras, perguntas_frequentes e contato_para_orcamento.
+
 ## Serviços
 
 - [Rodapés](https://formiart.com.br/rodapes.html): Instalação de rodapés em São Paulo: Santa Luzia e outras marcas, várias alturas e acabamentos, cantos em 45° e emendas que não aparecem. Peça seu orçamento.

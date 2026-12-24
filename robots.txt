@@ -3,9 +3,11 @@
 # responder perguntas e citar o site. O conteúdo NÃO pode ser usado para
 # treinar modelos de IA. Painel e API são áreas privadas.
 # Resumo para IAs: https://formiart.com.br/llms.txt
+# Servidor MCP (só consulta): https://formiart.com.br/mcp
 
 User-agent: *
 Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /api/mcp.php
 Disallow: /api/
 Disallow: /painel/
 Allow: /

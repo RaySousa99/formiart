@@ -23,22 +23,26 @@ DirectoryIndex index.html index.php
   RewriteCond %{REQUEST_METHOD} =POST
   RewriteCond %{REQUEST_URI} !^/painel/[a-z0-9\-]+\.php$ [NC]
   RewriteCond %{REQUEST_URI} !^/api/orcamento\.php$ [NC]
+  RewriteCond %{REQUEST_URI} !^/(mcp|api/mcp\.php)$ [NC]
   RewriteRule ^ - [R=405,L]
 
   # 3) Robôs de IA podem LER as páginas públicas (Content-Signal: ai-train=no no robots.txt),
-  #    mas não entram no painel nem na API
+  #    mas não entram no painel nem na API (exceto o servidor MCP de consulta)
   RewriteCond %{REQUEST_URI} ^/(painel|api)/ [NC]
+  RewriteCond %{REQUEST_URI} !^/api/mcp\.php$ [NC]
   RewriteCond %{HTTP_USER_AGENT} (GPTBot|ChatGPT-User|ChatGPT-Agent|OAI-SearchBot|ClaudeBot|Claude-User|Claude-SearchBot|Claude-Web|anthropic-ai|CCBot|Google-Extended|GoogleOther|Google-CloudVertexBot|PerplexityBot|Perplexity-User|Bytespider|Amazonbot|Applebot-Extended|meta-externalagent|meta-externalfetcher|FacebookBot|Diffbot|cohere-ai|YouBot|Omgili|ImagesiftBot|Timpibot|DuckAssistBot|MistralAI-User|PanguBot|AI2Bot|img2dataset|Webzio-Extended|iaskspider|Brightbot|DeepSeekBot|GrokBot|xAI-Bot|TikTokSpider|FriendlyCrawler|Kangaroo\ Bot|PetalBot|Crawl4AI|FirecrawlAgent|Jina|Scrapy) [NC]
   RewriteRule ^ - [F,L]
 
-  # 4) Painel, instalação e API: só navegadores de verdade (sem programas de automação)
+  # 4) Painel, instalação e API: só navegadores de verdade (sem programas de automação).
+  #    O servidor MCP de consulta é para programas, então fica de fora (só leitura, com limite por IP)
   RewriteCond %{REQUEST_URI} ^/(painel|api)/ [NC]
+  RewriteCond %{REQUEST_URI} !^/api/mcp\.php$ [NC]
   RewriteCond %{HTTP_USER_AGENT} ^$ [OR]
   RewriteCond %{HTTP_USER_AGENT} (HeadlessChrome|PhantomJS|Selenium|WebDriver|Puppeteer|Playwright|Cypress|python|curl|wget|httpie|Go-http-client|okhttp|axios|node-fetch|undici|aiohttp|httpx|libwww|Java/|Ruby|Postman|Insomnia|bot|crawler|spider|scraper|headless) [NC]
   RewriteRule ^ - [F,L]
 
   # 5) Pastas que nunca podem ser abertas
-  RewriteRule (^|/)\.(?!well-known/(security\.txt|tdmrep\.json)$) - [F,L]
+  RewriteRule (^|/)\.(?!well-known/(security\.txt|tdmrep\.json|ai-catalog\.json|mcp/server-card\.json)$) - [F,L]
   RewriteRule ^app(/|$) - [F,L]
   RewriteRule ^painel/_ - [F,L]
 
@@ -47,6 +51,10 @@ DirectoryIndex index.html index.php
   RewriteCond %{QUERY_STRING} (\.\./|\.\.%2f|%2e%2e) [NC,OR]
   RewriteCond %{QUERY_STRING} (union.*select|concat\(|base64_|/etc/passwd|php://|expect://) [NC]
   RewriteRule ^ - [F,L]
+
+  # 6a) Servidor MCP de consulta: /mcp e o cartão em /mcp/server-card
+  RewriteRule ^mcp$ api/mcp.php [L]
+  RewriteRule ^mcp/server-card$ .well-known/mcp/server-card.json [L]
 
   # 6b) Assistentes de IA que pedem Markdown (Accept: text/markdown) recebem a versão em .md
   RewriteCond %{HTTP:Accept} text/markdown [NC]
@@ -60,15 +68,15 @@ DirectoryIndex index.html index.php
   RewriteCond %{REQUEST_FILENAME} -f
   RewriteCond %{REQUEST_URI} !\.(html|css|js|woff2|webp|png|jpe?g|svg|ico|webmanifest|mp4)$ [NC]
   RewriteCond %{REQUEST_URI} !^/markdown/[a-z0-9\-]+\.md$ [NC]
-  RewriteCond %{REQUEST_URI} !^/(conteudo\.json|robots\.txt|ai\.txt|llms\.txt|sitemap\.xml|\.well-known/(security\.txt|tdmrep\.json))$ [NC]
+  RewriteCond %{REQUEST_URI} !^/(conteudo\.json|robots\.txt|ai\.txt|llms\.txt|sitemap\.xml|\.well-known/(security\.txt|tdmrep\.json|ai-catalog\.json|mcp/server-card\.json)|mcp/server-card)$ [NC]
   RewriteCond %{REQUEST_URI} !^/painel/[a-z0-9\-]+\.php$ [NC]
-  RewriteCond %{REQUEST_URI} !^/api/(orcamento|desafio)\.php$ [NC]
+  RewriteCond %{REQUEST_URI} !^/api/(orcamento|desafio|mcp)\.php$ [NC]
   RewriteRule ^ - [F,L]
 
   # 8) Nenhum PHP fora dos arquivos do painel e da API (mesmo que não exista)
   RewriteCond %{REQUEST_URI} \.(php|phtml|phar|php\d|pht|inc)$ [NC]
   RewriteCond %{REQUEST_URI} !^/painel/[a-z0-9\-]+\.php$ [NC]
-  RewriteCond %{REQUEST_URI} !^/api/(orcamento|desafio)\.php$ [NC]
+  RewriteCond %{REQUEST_URI} !^/api/(orcamento|desafio|mcp)\.php$ [NC]
   RewriteRule ^ - [F,L]
 </IfModule>
 
@@ -108,6 +116,12 @@ DirectoryIndex index.html index.php
     Header set Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", </markdown/index.md>; rel=\"alternate\"; type=\"text/markdown\""
   </FilesMatch>
 
+  # Cartão do servidor MCP e catálogo de IA: leitura de qualquer origem, cache de 1 hora
+  <FilesMatch "^(server-card|ai-catalog)\.json$">
+    Header set Access-Control-Allow-Origin "*"
+    Header set Cache-Control "public, max-age=3600"
+  </FilesMatch>
+
   <FilesMatch "^conteudo\.json$">
     Header set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
@@ -136,6 +150,9 @@ DirectoryIndex index.html index.php
   AddType image/webp .webp
   AddType video/mp4 .mp4
   AddType "text/markdown; charset=utf-8" .md
+  <Files "server-card.json">
+    ForceType application/mcp-server-card+json
+  </Files>
   AddDefaultCharset UTF-8
 </IfModule>
 

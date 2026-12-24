@@ -126,6 +126,8 @@ def main():
 
 O conteúdo pode ser lido e citado por buscadores e assistentes de IA para responder perguntas. Não pode ser usado para treinar modelos (Content-Signal: ai-train=no). Cada página tem versão em Markdown: troque .html por .md em {SITE}markdown/ ou peça com "Accept: text/markdown".
 
+Servidor MCP só de consulta (Streamable HTTP): {SITE}mcp — cartão em {SITE}.well-known/mcp/server-card.json. Ferramentas: listar_servicos, listar_obras, perguntas_frequentes e contato_para_orcamento.
+
 ## Serviços
 
 """ + '\n'.join(f'- [{n}]({SITE}{f}): {resumo(f)}' for f, n in servicos) + f"""

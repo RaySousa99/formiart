@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+  "name": "br.com.formiart/site",
+  "version": "1.0.0",
+  "title": "Formi Art",
+  "description": "Consulta da Formi Art: serviços, obras, perguntas e contato para orçamento em São Paulo.",
+  "websiteUrl": "https://formiart.com.br/",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://formiart.com.br/mcp"
+    }
+  ],
+  "supportedProtocolVersions": [
+    "2025-11-25",
+    "2025-06-18",
+    "2025-03-26"
+  ],
+  "icons": [
+    {
+      "src": "https://formiart.com.br/assets/icons/apple-touch-icon.png",
+      "sizes": "180x180",
+      "mimeType": "image/png"
+    }
+  ]
+}
