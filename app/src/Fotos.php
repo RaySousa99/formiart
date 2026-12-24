@@ -202,6 +202,7 @@ final class Fotos
         $f = self::uma($id);
         if (!$f) return null;
         Banco::q('DELETE FROM lugares WHERE foto_id = ?', [$id]);
+        Banco::q('DELETE FROM pares WHERE antes_id = ? OR depois_id = ?', [$id, $id]);
         Banco::q('DELETE FROM fotos WHERE id = ?', [$id]);
         self::apagarArquivos($f['arquivo']);
         return $f;
@@ -244,6 +245,7 @@ final class Fotos
         $usadas = [];
         foreach (Banco::todos('SELECT arquivo FROM fotos WHERE na_galeria = 1') as $f) $usadas[$f['arquivo']] = true;
         foreach (Banco::todos('SELECT f.arquivo FROM lugares l JOIN fotos f ON f.id = l.foto_id') as $f) $usadas[$f['arquivo']] = true;
+        foreach (Banco::todos('SELECT f.arquivo FROM pares p JOIN fotos f ON f.id IN (p.antes_id, p.depois_id) WHERE p.ativo = 1') as $f) $usadas[$f['arquivo']] = true;
 
         $publica = self::pastaPublica();
         foreach (array_keys($usadas) as $hex) {
@@ -275,6 +277,25 @@ final class Fotos
         return self::criar(['arquivo' => $hex, 'largura' => (int) $info[0], 'altura' => (int) $info[1], 'bytes' => (int) filesize($privado)], $dados);
     }
 
+    /** Traz para a biblioteca as fotos que já vêm no site (assets/img), na mesma ordem da galeria. Devolve quantas. */
+    public static function importarDoSite(): int
+    {
+        $n = 0;
+        $ja = array_column(Banco::todos('SELECT titulo FROM fotos'), 'titulo');
+        foreach (Conteudo::FOTOS_SITE as $i => [$arq, $titulo, $cat, $rotulo, $destaque]) {
+            if (in_array($titulo, $ja, true)) continue;
+            $origem = rtrim((string) cfg('pasta_site'), '/') . '/assets/img/' . basename($arq);
+            if (!is_file($origem) || self::tipoReal($origem) !== 'image/webp') continue;
+            $hex = bin2hex(random_bytes(16));
+            if (!copy($origem, self::arquivoPrivado($hex))) continue;
+            $info = @getimagesize(self::arquivoPrivado($hex)) ?: [0, 0];
+            self::criar(['arquivo' => $hex, 'largura' => (int) $info[0], 'altura' => (int) $info[1], 'bytes' => (int) filesize(self::arquivoPrivado($hex))],
+                ['titulo' => $titulo, 'categoria' => $cat, 'rotulo' => $rotulo, 'na_galeria' => 1, 'destaque' => $destaque, 'ordem' => ($i + 1) * 10]);
+            $n++;
+        }
+        return $n;
+    }
+
     /** Onde cada foto aparece: [foto_id => ['Galeria', 'Topo do site', ...]] */
     public static function usos(): array
     {
@@ -283,6 +304,10 @@ final class Fotos
             if ($f['na_galeria']) $u[$f['id']][] = $f['destaque'] ? 'Galeria (destaque)' : 'Galeria';
         }
         foreach (self::lugares() as $chave => $id) $u[$id][] = Conteudo::LUGARES[$chave][0] ?? $chave;
+        foreach (Banco::todos('SELECT antes_id, depois_id FROM pares WHERE ativo = 1') as $p) {
+            $u[$p['antes_id']][] = 'Antes e depois (antes)';
+            $u[$p['depois_id']][] = 'Antes e depois (depois)';
+        }
         return $u;
     }
 

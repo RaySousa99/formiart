@@ -6,16 +6,22 @@
 window.FORMI_DADOS = {
   // categoria: 'rodape' | 'ripado' | 'vinilico' | 'boiserie'
   // foto: caminho em assets/img/ (deixe '' enquanto não tiver a foto)
+  // video (opcional): caminho em assets/video/ (.mp4). A foto vira a capa do vídeo.
   // alta: true deixa a foto ocupando duas linhas na grade
   obras: [
-    { titulo: 'Rodapé alto na sala',          categoria: 'rodape',   rotulo: 'Rodapé',        foto: '', alta: true },
-    { titulo: 'Painel ripado atrás da TV',     categoria: 'ripado',   rotulo: 'Ripado',        foto: '' },
-    { titulo: 'Vinílico no piso do quarto',    categoria: 'vinilico', rotulo: 'Piso vinílico', foto: '' },
-    { titulo: 'Boiserie no corredor',          categoria: 'boiserie', rotulo: 'Boiserie',      foto: '', alta: true },
-    { titulo: 'Roda-teto na sala de jantar',   categoria: 'rodape',   rotulo: 'Roda-teto',     foto: '' },
-    { titulo: 'Vinílico na parede',            categoria: 'vinilico', rotulo: 'Parede',        foto: '' },
-    { titulo: 'Cabeceira ripada',              categoria: 'ripado',   rotulo: 'Ripado',        foto: '' }
+    { titulo: 'Boiserie com iluminação no quarto',       categoria: 'boiserie', rotulo: 'Boiserie',      foto: 'assets/img/obra-boiserie-quarto.webp', alta: true },
+    { titulo: 'Piso vinílico espinha de peixe (vídeo)',    categoria: 'vinilico', rotulo: 'Vídeo da obra', foto: 'assets/img/obra-piso-vinilico-capa.webp', video: 'assets/video/obra-piso-vinilico.mp4', alta: true },
+    { titulo: 'Rodapé recortado na escada',               categoria: 'rodape',   rotulo: 'Rodapé',        foto: 'assets/img/obra-rodape-escada.webp' },
+    { titulo: 'Painel de boiserie no escritório',         categoria: 'boiserie', rotulo: 'Boiserie',      foto: 'assets/img/obra-boiserie-escritorio.webp' },
+    { titulo: 'Espinha de peixe no quarto',               categoria: 'vinilico', rotulo: 'Piso vinílico', foto: 'assets/img/obra-vinilico-5.webp' },
+    { titulo: 'Boiserie no corredor',                     categoria: 'boiserie', rotulo: 'Boiserie',      foto: 'assets/img/obra-boiserie-corredor.webp', alta: true },
+    { titulo: 'Corredor em espinha de peixe',             categoria: 'vinilico', rotulo: 'Piso vinílico', foto: 'assets/img/obra-vinilico-1.webp' },
+    { titulo: 'Piso vinílico na sala',                    categoria: 'vinilico', rotulo: 'Piso vinílico', foto: 'assets/img/obra-vinilico-2.webp' },
+    { titulo: 'Quarto com vista, espinha de peixe',       categoria: 'vinilico', rotulo: 'Piso vinílico', foto: 'assets/img/obra-vinilico-7.webp' },
+    { titulo: 'Paginação contínua entre os ambientes',    categoria: 'vinilico', rotulo: 'Piso vinílico', foto: 'assets/img/obra-vinilico-8.webp' },
+    { titulo: 'Encontro do piso com o corredor',          categoria: 'vinilico', rotulo: 'Piso vinílico', foto: 'assets/img/obra-vinilico-6.webp' }
   ],
+
 
   // As respostas entre [ ] precisam ser confirmadas com a Formi Art antes de publicar.
   perguntas: [

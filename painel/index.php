@@ -22,10 +22,10 @@ $falhas = (int) Banco::valor("SELECT COUNT(*) FROM registro WHERE acao IN ('logi
 // Lista do que falta para o site ficar completo
 $passos = [
     ['Ativar a verificação em duas etapas', (bool) (int) $u['totp_ativo'], 'conta.php'],
-    ['Escolher a foto do topo do site', isset($lugares['topo']), 'fotos.php?aba=lugares#lugar-topo'],
+    ['Trazer as fotos do site para o painel', $totalFotos > 0, 'fotos.php?aba=postadas'],
     ['Ter pelo menos 6 fotos na galeria', $naGaleria >= 6, 'fotos.php?aba=enviar'],
-    ['Montar o antes e depois', isset($lugares['antes'], $lugares['depois']), 'fotos.php?aba=lugares#lugar-antes'],
-    ['Colocar fotos nos blocos de serviços', count(array_filter(array_keys($lugares), fn($k) => str_starts_with($k, 'servico_'))) >= 3, 'fotos.php?aba=lugares#lugar-servico_rodape'],
+    ['Montar o primeiro antes e depois', (int) Banco::valor('SELECT COUNT(*) FROM pares WHERE ativo = 1') > 0, 'fotos.php?aba=antes-depois'],
+    ['Conferir WhatsApp, Instagram e região', (bool) Banco::valor("SELECT COUNT(*) FROM registro WHERE acao = 'textos_editados'"), 'textos.php'],
     ['Completar as respostas das perguntas', $perguntas && !$semResposta, 'perguntas.php'],
 ];
 $feitos = count(array_filter($passos, fn($p) => $p[1]));

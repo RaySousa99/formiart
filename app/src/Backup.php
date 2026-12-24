@@ -17,7 +17,7 @@ final class Backup
 {
     private const CABECALHO = 'FORMIBKP1';
     /** Tabelas copiadas. Sessões abertas e tentativas de login não entram (são temporárias). */
-    public const TABELAS = ['usuarios', 'textos', 'perguntas', 'pedidos', 'fotos', 'lugares', 'ajustes', 'registro', 'dispositivos', 'obras', 'comparacoes'];
+    public const TABELAS = ['usuarios', 'textos', 'perguntas', 'pedidos', 'fotos', 'lugares', 'ajustes', 'registro', 'dispositivos', 'pares', 'obras', 'comparacoes'];
     private const GUARDAR = 14;
 
     public static function pasta(): string

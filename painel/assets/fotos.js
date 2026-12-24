@@ -319,14 +319,22 @@
   })();
 
   // =========================================================
-  //  ENVIO DE FOTO (aba "Enviar foto")
+  //  ENVIO DE FOTO — cada área [data-envio-foto] cuida da sua
+  //  foto (aba "Enviar foto" tem uma; "Antes e depois" tem duas)
   // =========================================================
-  (function () {
-    var form = $('[data-envio]');
-    if (!form) return;
-    var campo = $('[data-arquivo]', form), soltar = $('[data-soltar]', form), previa = $('[data-previa]', form);
-    var info = $('[data-info]', form), textoPeso = $('[data-peso]', form), estado = $('[data-estado]', form), enviar = $('[data-enviar]', form);
+  function iniciarEnvio(raiz) {
+    var form = raiz.closest('form');
+    var campo = $('[data-arquivo]', raiz), soltar = $('[data-soltar]', raiz), previa = $('[data-previa]', raiz);
+    var info = $('[data-info]', raiz), textoPeso = $('[data-peso]', raiz), estado = $('[data-estado]', raiz);
+    var enviar = form && $('[data-enviar]', form);
     var original = null, imagem = null, urlPrevia = null;
+
+    function ocupado(mais) {
+      if (!form) return;
+      var n = Math.max(0, Number(form.dataset.convertendo || 0) + mais);
+      form.dataset.convertendo = n;
+      if (enviar) enviar.disabled = n > 0;
+    }
 
     function mostrar(blob) {
       if (urlPrevia) URL.revokeObjectURL(urlPrevia);
@@ -334,29 +342,30 @@
       previa.src = urlPrevia;
       previa.hidden = false;
       soltar.classList.add('soltar--cheio');
+      raiz.dispatchEvent(new CustomEvent('foto-pronta', { bubbles: true, detail: { url: urlPrevia, lado: raiz.dataset.envioFoto } }));
     }
 
     function prontoPara(tela, editada) {
-      enviar.disabled = true;
+      ocupado(1);
       textoPeso.textContent = 'Convertendo para ficar leve…';
       return converter(tela).then(function (blob) {
         var ok = colocarNoCampo(campo, blob, 'foto');
         mostrar(ok ? blob : original);
         var economia = Math.round((1 - blob.size / original.size) * 100);
-        textoPeso.innerHTML = '';
+        textoPeso.textContent = '';
         var a = document.createElement('span');
-        a.textContent = 'Original: ' + (imagem.naturalWidth + '×' + imagem.naturalHeight) + ' · ' + peso(original.size);
+        a.textContent = 'Original: ' + imagem.naturalWidth + '×' + imagem.naturalHeight + ' · ' + peso(original.size);
         var b = document.createElement('strong');
         b.textContent = 'Vai para o site: ' + tela.width + '×' + tela.height + ' · ' + peso(blob.size) + (economia > 0 ? ' (' + economia + '% mais leve)' : '');
         textoPeso.appendChild(a); textoPeso.appendChild(document.createElement('br')); textoPeso.appendChild(b);
         if (!ok) textoPeso.appendChild(document.createTextNode(' — este navegador não deixou trocar o arquivo; o servidor vai converter.'));
-        estado.textContent = editada ? 'Foto editada' : 'Usando como está';
-        estado.classList.toggle('selo-estado--editada', !!editada);
-        enviar.disabled = false;
+        if (estado) {
+          estado.textContent = editada ? 'Foto editada' : 'Usando como está';
+          estado.classList.toggle('selo-estado--editada', !!editada);
+        }
       }).catch(function (e) {
         textoPeso.textContent = e.message;
-        enviar.disabled = false;
-      });
+      }).then(function () { ocupado(-1); });
     }
 
     function escolher(arquivo) {
@@ -368,15 +377,17 @@
       carregarImagem(url).then(function (img) {
         imagem = img;
         info.hidden = false;
-        var titulo = $('input[name="titulo"]', form);
+        var titulo = form && $('input[name="titulo"]', form);
         if (titulo && !titulo.value) titulo.focus({ preventScroll: true });
         return prontoPara(reduzir(img, MAX_LADO), false);
       }).catch(function (e) { alert(e.message); });
     }
 
     campo.addEventListener('change', function () { escolher(campo.files[0]); });
-    $('[data-trocar]', form).addEventListener('click', function () { campo.click(); });
-    $('[data-abrir-editor]', form).addEventListener('click', function () {
+    var trocar = $('[data-trocar]', raiz);
+    if (trocar) trocar.addEventListener('click', function () { campo.click(); });
+    var abrirEditor = $('[data-abrir-editor]', raiz);
+    if (abrirEditor) abrirEditor.addEventListener('click', function () {
       if (imagem && Editor) Editor.abrir(imagem, function (tela) { prontoPara(tela, true); });
     });
     ['dragenter', 'dragover'].forEach(function (t) { soltar.addEventListener(t, function (e) { e.preventDefault(); soltar.classList.add('soltar--sobre'); }); });
@@ -386,7 +397,31 @@
       var f = e.dataTransfer && e.dataTransfer.files[0];
       if (f) escolher(f);
     });
-  })();
+  }
+  $$('[data-envio-foto]').forEach(iniciarEnvio);
+
+  // ---------- Comparadores do painel (prévia e lista de antes e depois) ----------
+  $$('[data-comparar]').forEach(function (c) {
+    var r = $('input[type="range"]', c);
+    if (!r) return;
+    var f = function () { c.style.setProperty('--pos', r.value + '%'); };
+    r.addEventListener('input', f);
+    f();
+  });
+  // Prévia ao vivo: aparece quando as duas fotos do par estão escolhidas
+  var previaPar = $('[data-previa-par]');
+  if (previaPar) {
+    var urls = {};
+    document.addEventListener('foto-pronta', function (e) {
+      if (!e.detail.lado) return;
+      urls[e.detail.lado] = e.detail.url;
+      if (urls.antes && urls.depois) {
+        $('.comparar__antes', previaPar).src = urls.antes;
+        $('.comparar__depois', previaPar).src = urls.depois;
+        previaPar.hidden = false;
+      }
+    });
+  }
 
   // =========================================================
   //  EDITAR FOTO JÁ POSTADA

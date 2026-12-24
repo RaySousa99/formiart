@@ -39,7 +39,7 @@
         return o && CATEGORIAS.indexOf(o.categoria) !== -1 && (o.foto === '' || FOTO.test(o.foto));
       }).map(function (o) {
         return { titulo: txt(o.titulo, 120), categoria: o.categoria, rotulo: txt(o.rotulo, 40), foto: o.foto, alta: !!o.alta };
-      });
+      }).concat((dados.obras || []).filter(function (o) { return o && o.video; }));
       if (site.renderGaleria) site.renderGaleria();
     }
 
@@ -62,6 +62,8 @@
       img.decoding = 'async';
       img.loading = caixa.getAttribute('data-lugar') === 'topo' ? 'eager' : 'lazy';
       if (caixa.classList.contains('bloco')) {
+        var antiga = caixa.querySelector('.bloco__fundo');
+        if (antiga) antiga.remove();
         img.className = 'bloco__fundo';
         img.alt = '';
         caixa.classList.add('bloco--com-foto');
@@ -72,20 +74,12 @@
       }
     });
 
-    // Antes e depois
-    var cmp = c.comparacao;
-    if (cmp && FOTO.test(cmp.antes || '') && FOTO.test(cmp.depois || '')) {
-      [['.comparador__antes', cmp.antes, 'Antes'], ['.comparador__depois', cmp.depois, 'Depois']].forEach(function (par) {
-        var caixa = document.querySelector(par[0]);
-        if (!caixa) return;
-        var img = document.createElement('img');
-        img.src = par[1];
-        img.alt = par[2] + ': ' + txt(cmp.titulo, 120);
-        img.decoding = 'async';
-        caixa.textContent = '';
-        caixa.appendChild(img);
-      });
-    }
+    // Antes e depois: um ou vários pares (Fotos › Antes e depois no painel)
+    var pares = Array.isArray(c.comparacoes) ? c.comparacoes : (c.comparacao ? [c.comparacao] : []);
+    pares = pares.slice(0, 12).filter(function (p) { return p && FOTO.test(p.antes || '') && FOTO.test(p.depois || ''); });
+    if (pares.length && site.mostrarAntesDepois) site.mostrarAntesDepois(pares.map(function (p) {
+      return { titulo: txt(p.titulo, 120), antes: p.antes, depois: p.depois };
+    }));
   }
 
   if (!window.fetch || location.protocol === 'file:') return;

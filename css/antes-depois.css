@@ -72,3 +72,9 @@
 @media (max-width: 900px) {
   .ad__grade { grid-template-columns: 1fr; gap: 36px; }
 }
+
+/* Vários pares de antes e depois */
+.ad__pares { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
+.ad__par { padding: 9px 16px; min-height: 42px; border-radius: 999px; border: 1.5px solid #4A4A47; background: transparent; color: #E4E4DF; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
+.ad__par:hover { border-color: var(--laranja); }
+.ad__par[aria-pressed="true"] { background: var(--laranja); border-color: var(--laranja); color: var(--tinta); }

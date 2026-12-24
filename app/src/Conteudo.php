@@ -24,8 +24,20 @@ final class Conteudo
         'servico_vinilico' => ['Serviço: Piso vinílico', 'Fundo do bloco de Piso vinílico.', 'Deitada (2:1)'],
         'servico_laminado' => ['Serviço: Laminados', 'Fundo do bloco de Laminados.', 'Deitada (2:1)'],
         'servico_boiserie' => ['Serviço: Boiseries', 'Fundo do bloco de Boiseries.', 'Deitada (2:1)'],
-        'antes'            => ['Antes e depois: ANTES', 'Foto do ambiente antes da obra.', 'Deitada (4:3)'],
-        'depois'           => ['Antes e depois: DEPOIS', 'O mesmo ambiente, mesmo ângulo, depois da obra.', 'Deitada (4:3)'],
+    ];
+
+    /** Fotos que já vêm no site (assets/img). O painel pode importar para gerenciar. [arquivo, título, categoria, etiqueta, destaque] */
+    public const FOTOS_SITE = [
+        ['obra-boiserie-quarto.webp', 'Boiserie com iluminação no quarto', 'boiserie', 'Boiserie', 1],
+        ['obra-rodape-escada.webp', 'Rodapé recortado na escada', 'rodape', 'Rodapé', 0],
+        ['obra-boiserie-escritorio.webp', 'Painel de boiserie no escritório', 'boiserie', 'Boiserie', 0],
+        ['obra-vinilico-5.webp', 'Espinha de peixe no quarto', 'vinilico', 'Piso vinílico', 0],
+        ['obra-boiserie-corredor.webp', 'Boiserie no corredor', 'boiserie', 'Boiserie', 1],
+        ['obra-vinilico-1.webp', 'Corredor em espinha de peixe', 'vinilico', 'Piso vinílico', 0],
+        ['obra-vinilico-2.webp', 'Piso vinílico na sala', 'vinilico', 'Piso vinílico', 0],
+        ['obra-vinilico-7.webp', 'Quarto com vista, espinha de peixe', 'vinilico', 'Piso vinílico', 0],
+        ['obra-vinilico-8.webp', 'Paginação contínua entre os ambientes', 'vinilico', 'Piso vinílico', 0],
+        ['obra-vinilico-6.webp', 'Encontro do piso com o corredor', 'vinilico', 'Piso vinílico', 0],
     ];
 
     /** Perguntas que o site mostra antes de o painel ter as suas (iguais a js/dados.js). */
@@ -48,7 +60,6 @@ final class Conteudo
         'hero_etiqueta'     => ['Topo: frase pequena acima do título', 80, 'linha', 'Instalações especiais em São Paulo'],
         'hero_descricao'    => ['Topo: texto abaixo do título', 300, 'paragrafo', 'Rodapés, roda-teto, ripados, piso vinílico no piso, parede e teto, laminados e boiseries. Instalação feita sob medida, com acabamento que dá para ver de perto.'],
         'mensagem_padrao'   => ['Mensagem automática do WhatsApp', 200, 'paragrafo', 'Olá, Formi Art! Vi o site e queria um orçamento.'],
-        'comparacao_titulo' => ['Antes e depois: descrição das fotos', 120, 'linha', 'Antes e depois de uma obra da Formi Art'],
     ];
 
     public static function texto(string $chave): string
@@ -101,9 +112,9 @@ final class Conteudo
         foreach (Banco::todos('SELECT l.chave, f.arquivo, f.titulo FROM lugares l JOIN fotos f ON f.id = l.foto_id') as $l) {
             if (isset(self::LUGARES[$l['chave']])) $lugares[$l['chave']] = ['foto' => Fotos::caminhoPublico($l['arquivo']), 'titulo' => $l['titulo']];
         }
-        $comparacao = isset($lugares['antes'], $lugares['depois'])
-            ? ['titulo' => self::texto('comparacao_titulo'), 'antes' => $lugares['antes']['foto'], 'depois' => $lugares['depois']['foto']]
-            : null;
+        $comparacoes = array_map(fn($p) => ['titulo' => $p['titulo'], 'antes' => Fotos::caminhoPublico($p['a']), 'depois' => Fotos::caminhoPublico($p['d'])],
+            Banco::todos('SELECT p.titulo, fa.arquivo AS a, fd.arquivo AS d FROM pares p JOIN fotos fa ON fa.id = p.antes_id JOIN fotos fd ON fd.id = p.depois_id WHERE p.ativo = 1 ORDER BY p.ordem, p.id LIMIT 12'));
+        $comparacao = $comparacoes[0] ?? null;
 
         $json = json_encode([
             'versao'     => 1,
@@ -112,6 +123,7 @@ final class Conteudo
             'obras'      => $obras,
             'perguntas'  => $perguntas,
             'comparacao' => $comparacao,
+            'comparacoes' => $comparacoes,
             'lugares'    => $lugares,
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);
 

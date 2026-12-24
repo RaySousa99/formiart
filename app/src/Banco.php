@@ -99,9 +99,24 @@ final class Banco
         } catch (PDOException $e) {
             $versao = 0; // tabela de ajustes ainda não existe
         }
-        if ($versao >= 3) return;
+        if ($versao >= 4) return;
         self::instalarEsquema();
         if ($versao < 2) self::migrarV2();
+        if ($versao < 3) self::migrarV3();
+        // v4: vários pares de antes e depois (antes eram dois "lugares" do site)
+        $antes = self::valor("SELECT foto_id FROM lugares WHERE chave = 'antes'");
+        $depois = self::valor("SELECT foto_id FROM lugares WHERE chave = 'depois'");
+        if ($antes && $depois && !(int) self::valor('SELECT COUNT(*) FROM pares')) {
+            $titulo = (string) (self::valor("SELECT valor FROM textos WHERE chave = 'comparacao_titulo'") ?? 'Antes e depois');
+            self::q('INSERT INTO pares (titulo, antes_id, depois_id, ordem, ativo, criado_em) VALUES (?, ?, ?, 10, 1, ?)', [$titulo, (int) $antes, (int) $depois, self::agora()]);
+        }
+        self::q("DELETE FROM lugares WHERE chave IN ('antes', 'depois')");
+        self::q('DELETE FROM ajustes WHERE chave = ?', ['esquema']);
+        self::q('INSERT INTO ajustes (chave, valor, atualizado_em) VALUES (?, ?, ?)', ['esquema', '4', self::agora()]);
+    }
+
+    private static function migrarV3(): void
+    {
         // v3: registro assinado (com sessão e resultado), sessões e dispositivos no servidor
         foreach (['sessao' => "TEXT NOT NULL DEFAULT ''", 'resultado' => "TEXT NOT NULL DEFAULT 'ok'", 'assinatura' => "TEXT NOT NULL DEFAULT ''"] as $col => $def) {
             if (!self::temColuna('registro', $col)) {
@@ -110,8 +125,6 @@ final class Banco
             }
         }
         Registro::assinarAntigos();
-        self::q('DELETE FROM ajustes WHERE chave = ?', ['esquema']);
-        self::q('INSERT INTO ajustes (chave, valor, atualizado_em) VALUES (?, ?, ?)', ['esquema', '3', self::agora()]);
     }
 
     private static function migrarV2(): void

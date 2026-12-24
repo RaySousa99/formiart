@@ -59,3 +59,33 @@
   .galeria__grade { grid-template-columns: 1fr; grid-auto-rows: 210px; }
   .obra--alta { grid-row: span 1; }
 }
+
+/* Vídeo na galeria */
+.obra > video { width: 100%; height: 100%; object-fit: cover; display: block; background: var(--carvao); }
+.obra { cursor: zoom-in; }
+.obra:focus-visible { outline: 3px solid var(--laranja); outline-offset: 3px; }
+.obra__selo { position: absolute; top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px 6px 10px; border-radius: 999px; background: rgba(22, 22, 22, .72); color: #fff; font-size: 13px; font-weight: 700; backdrop-filter: blur(6px); }
+.obra__selo::before { content: ""; width: 0; height: 0; border-left: 8px solid var(--laranja); border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+
+/* Visor em tela cheia */
+.visor { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(14, 14, 13, .94); color: #fff; }
+.visor[open] { display: grid; grid-template-columns: 64px minmax(0, 1fr) 64px; grid-template-rows: 1fr auto; align-items: center; }
+.visor::backdrop { background: rgba(0, 0, 0, .6); }
+.visor__palco { grid-column: 2; grid-row: 1; height: calc(100dvh - 90px); display: grid; place-items: center; padding: 24px 0 0; }
+.visor__palco img, .visor__palco video { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 10px; animation: aparecer .35s var(--curva); }
+.visor__legenda { grid-column: 1 / -1; grid-row: 2; margin: 0; padding: 14px 20px 22px; text-align: center; font-weight: 600; color: #D9D9D3; }
+.visor__seta, .visor__fechar { width: 52px; height: 52px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .1); color: #fff; font-size: 34px; line-height: 1; cursor: pointer; justify-self: center; transition: background .2s; }
+.visor__seta:hover, .visor__fechar:hover { background: var(--laranja); color: var(--tinta); }
+.visor__seta--ant { grid-column: 1; grid-row: 1; }
+.visor__seta--prox { grid-column: 3; grid-row: 1; }
+.visor__fechar { position: fixed; top: 16px; right: 16px; font-size: 30px; z-index: 2; }
+@media (max-width: 640px) {
+  .visor[open] { grid-template-columns: 0 1fr 0; }
+  .visor__seta { position: fixed; bottom: 70px; }
+  .visor__seta--ant { left: 18px; }
+  .visor__seta--prox { right: 18px; }
+}
+.visor { position: fixed; inset: 0; overflow: hidden; }
+.visor__palco { min-height: 0; overflow: hidden; }
+.visor__palco img, .visor__palco video { max-height: calc(100dvh - 120px); width: auto; height: auto; }
+.visor { background: #0F0F0E; }

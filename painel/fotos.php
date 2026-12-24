@@ -4,7 +4,7 @@ require __DIR__ . '/_inicio.php';
 require __DIR__ . '/_layout.php';
 $u = Autenticacao::exigirLogin();
 
-const ABAS = ['enviar' => 'Enviar foto', 'postadas' => 'Fotos postadas', 'lugares' => 'Lugares do site', 'instagram' => 'Instagram'];
+const ABAS = ['enviar' => 'Enviar foto', 'postadas' => 'Fotos postadas', 'antes-depois' => 'Antes e depois', 'lugares' => 'Lugares do site', 'instagram' => 'Instagram'];
 $aba = isset(ABAS[$_GET['aba'] ?? '']) ? $_GET['aba'] : 'postadas';
 
 function dadosFoto(): array
@@ -99,12 +99,70 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $volta = 'fotos.php?aba=lugares';
                 break;
 
-            case 'comparacao_titulo':
-                [$v, $erro] = Conteudo::validarTexto('comparacao_titulo', $_POST['comparacao_titulo'] ?? '');
-                if ($erro) throw new InvalidArgumentException($erro);
-                Conteudo::salvarTexto('comparacao_titulo', $v);
-                avisar('Descrição do antes e depois salva.');
-                $volta = 'fotos.php?aba=lugares';
+            case 'par_novo':
+                $titulo = Seguranca::texto($_POST['titulo'] ?? '', 120);
+                if ($titulo === '') throw new InvalidArgumentException('Dê um nome para o antes e depois (ex.: Sala com rodapé e boiserie).');
+                $cat = isset(Conteudo::CATEGORIAS[$_POST['categoria'] ?? '']) ? $_POST['categoria'] : 'rodape';
+                $a = Fotos::receber('antes');
+                try { $d = Fotos::receber('depois'); } catch (Throwable $e) { @unlink(Fotos::arquivoPrivado($a['arquivo'])); throw $e; }
+                $idA = Fotos::criar($a, ['titulo' => $titulo . ' (antes)', 'categoria' => $cat, 'na_galeria' => 0]);
+                $idD = Fotos::criar($d, ['titulo' => $titulo . ' (depois)', 'categoria' => $cat, 'na_galeria' => !empty($_POST['depois_galeria']) ? 1 : 0]);
+                $ordem = (int) Banco::valor('SELECT COALESCE(MAX(ordem), 0) FROM pares') + 10;
+                Banco::q('INSERT INTO pares (titulo, antes_id, depois_id, ordem, ativo, criado_em) VALUES (?, ?, ?, ?, 1, ?)', [$titulo, $idA, $idD, $ordem, Banco::agora()]);
+                Registro::acao('par_criado', $titulo);
+                avisar('Antes e depois publicado no site.');
+                $volta = 'fotos.php?aba=antes-depois';
+                break;
+
+            case 'par_escolher':
+                $idA = (int) ($_POST['antes_id'] ?? 0);
+                $idD = (int) ($_POST['depois_id'] ?? 0);
+                $titulo = Seguranca::texto($_POST['titulo'] ?? '', 120);
+                if (!Fotos::uma($idA) || !Fotos::uma($idD)) throw new InvalidArgumentException('Escolha uma foto de antes e uma de depois.');
+                if ($idA === $idD) throw new InvalidArgumentException('O antes e o depois precisam ser fotos diferentes.');
+                if ($titulo === '') throw new InvalidArgumentException('Dê um nome para o antes e depois.');
+                $ordem = (int) Banco::valor('SELECT COALESCE(MAX(ordem), 0) FROM pares') + 10;
+                Banco::q('INSERT INTO pares (titulo, antes_id, depois_id, ordem, ativo, criado_em) VALUES (?, ?, ?, ?, 1, ?)', [$titulo, $idA, $idD, $ordem, Banco::agora()]);
+                Registro::acao('par_criado', $titulo . ' (fotos já enviadas)');
+                avisar('Antes e depois publicado no site.');
+                $volta = 'fotos.php?aba=antes-depois';
+                break;
+
+            case 'par_editar':
+                $titulo = Seguranca::texto($_POST['titulo'] ?? '', 120);
+                if ($titulo === '') throw new InvalidArgumentException('O nome não pode ficar vazio.');
+                Banco::q('UPDATE pares SET titulo = ?, ativo = ? WHERE id = ?', [$titulo, !empty($_POST['ativo']) ? 1 : 0, (int) ($_POST['par'] ?? 0)]);
+                avisar('Antes e depois atualizado.');
+                $volta = 'fotos.php?aba=antes-depois';
+                break;
+
+            case 'par_mover':
+                $lista = array_map('intval', array_column(Banco::todos('SELECT id FROM pares ORDER BY ordem, id'), 'id'));
+                $pid = (int) ($_POST['par'] ?? 0);
+                $pos = array_search($pid, $lista, true);
+                $para = $pos === false ? false : $pos + (($_POST['direcao'] ?? '') === 'cima' ? -1 : 1);
+                if ($pos !== false && isset($lista[$para])) {
+                    [$lista[$pos], $lista[$para]] = [$lista[$para], $lista[$pos]];
+                    foreach ($lista as $i => $x) Banco::q('UPDATE pares SET ordem = ? WHERE id = ?', [($i + 1) * 10, $x]);
+                }
+                $volta = 'fotos.php?aba=antes-depois';
+                break;
+
+            case 'par_excluir':
+                $par = Banco::um('SELECT * FROM pares WHERE id = ?', [(int) ($_POST['par'] ?? 0)]);
+                if ($par) {
+                    Banco::q('DELETE FROM pares WHERE id = ?', [$par['id']]);
+                    if (!empty($_POST['apagar_fotos'])) { Fotos::excluir((int) $par['antes_id']); Fotos::excluir((int) $par['depois_id']); }
+                    Registro::acao('par_excluido', $par['titulo']);
+                    avisar('Antes e depois excluído' . (!empty($_POST['apagar_fotos']) ? ', com as duas fotos.' : '. As fotos continuam em Fotos postadas.'));
+                }
+                $volta = 'fotos.php?aba=antes-depois';
+                break;
+
+            case 'importar_site':
+                $n = Fotos::importarDoSite();
+                Registro::acao('fotos_importadas', "$n fotos do site");
+                avisar($n ? "$n fotos do site agora estão no painel. Edite, destaque ou tire da galeria quando quiser." : 'As fotos do site já estão no painel.');
                 break;
 
             case 'excluir':
@@ -207,6 +265,28 @@ function seletorCategoria(string $atual = ''): string
     return $h . '</select>';
 }
 
+/** Área de enviar foto com prévia, conversão e editor (usa assets/fotos.js). */
+function campoFoto(string $nome, string $lado = '', bool $obrigatorio = true): void
+{ ?>
+  <label class="soltar" data-soltar>
+    <input type="file" name="<?= e($nome) ?>" accept="image/jpeg,image/png,image/webp"<?= $obrigatorio ? ' required' : '' ?> data-arquivo>
+    <span class="soltar__vazio">
+      <svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="9" r="1.5"/></svg>
+      <strong>Escolha ou arraste uma foto</strong>
+      <small>JPG, PNG ou WebP, até 12 MB. Pode mandar direto do celular.</small>
+    </span>
+    <img class="soltar__previa" alt="Prévia da foto escolhida" hidden data-previa>
+  </label>
+  <div class="envio__info" hidden data-info>
+    <p class="envio__peso" data-peso></p>
+    <div class="acoes">
+      <button type="button" class="botao botao--linha" data-abrir-editor>Editar foto</button>
+      <button type="button" class="botao botao--linha" data-trocar>Escolher outra</button>
+      <span class="selo-estado" data-estado>Usando como está</span>
+    </div>
+  </div>
+<?php }
+
 function tamanho(int $bytes): string
 {
     return $bytes >= 1048576 ? number_format($bytes / 1048576, 1, ',', '.') . ' MB' : max(1, (int) round($bytes / 1024)) . ' KB';
@@ -230,24 +310,8 @@ topo('Fotos', $u, 'fotos');
 <!-- =================== ENVIAR =================== -->
 <form method="post" enctype="multipart/form-data" class="envio" data-envio>
   <?= Seguranca::campoCsrf() ?><input type="hidden" name="acao" value="enviar">
-  <section class="cartao envio__foto">
-    <label class="soltar" data-soltar>
-      <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" required data-arquivo>
-      <span class="soltar__vazio">
-        <svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="9" r="1.5"/></svg>
-        <strong>Escolha ou arraste uma foto</strong>
-        <small>JPG, PNG ou WebP, até 12 MB. Pode mandar direto do celular.</small>
-      </span>
-      <img class="soltar__previa" alt="Prévia da foto escolhida" hidden data-previa>
-    </label>
-    <div class="envio__info" hidden data-info>
-      <p class="envio__peso" data-peso></p>
-      <div class="acoes">
-        <button type="button" class="botao botao--linha" data-abrir-editor>Editar foto</button>
-        <button type="button" class="botao botao--linha" data-trocar>Escolher outra</button>
-        <span class="selo-estado" data-estado>Usando como está</span>
-      </div>
-    </div>
+  <section class="cartao envio__foto" data-envio-foto>
+    <?php campoFoto('foto'); ?>
   </section>
 
   <section class="cartao formulario">
@@ -283,8 +347,11 @@ topo('Fotos', $u, 'fotos');
 </nav>
 <?php if (!$fotos): ?>
   <section class="cartao vazio-grande">
-    <p><strong>Nenhuma foto ainda.</strong> Enquanto isso, o site mostra os desenhos de exemplo.</p>
-    <a class="botao botao--laranja" href="fotos.php?aba=enviar">Enviar a primeira foto</a>
+    <p><strong>O site já tem <?= count(Conteudo::FOTOS_SITE) ?> fotos de obras.</strong> Traga elas para o painel para editar, destacar, mudar a ordem ou postar no Instagram.</p>
+    <div class="acoes acoes--centro">
+      <form method="post"><?= Seguranca::campoCsrf() ?><input type="hidden" name="acao" value="importar_site"><button class="botao botao--laranja" type="submit">Trazer as fotos do site</button></form>
+      <a class="botao botao--linha" href="fotos.php?aba=enviar">Enviar foto nova</a>
+    </div>
   </section>
 <?php elseif (!$visiveis): ?>
   <p class="vazio">Nenhuma foto neste filtro.</p>
@@ -386,6 +453,92 @@ topo('Fotos', $u, 'fotos');
   </div>
 </dialog>
 
+<?php elseif ($aba === 'antes-depois'): $pares = Banco::todos('SELECT * FROM pares ORDER BY ordem, id'); ?>
+<!-- =================== ANTES E DEPOIS =================== -->
+<div class="colunas colunas--resumo">
+  <form method="post" enctype="multipart/form-data" class="cartao formulario">
+    <?= Seguranca::campoCsrf() ?><input type="hidden" name="acao" value="par_novo">
+    <h2>Novo antes e depois</h2>
+    <label class="campo">Nome da obra<input name="titulo" maxlength="120" required placeholder="Ex.: Sala com rodapé alto e boiserie"></label>
+    <div class="pares-envio">
+      <div class="par-lado" data-envio-foto="antes"><strong><span>ANTES</span> Como estava</strong><?php campoFoto('antes', 'antes'); ?></div>
+      <div class="par-lado par-lado--depois" data-envio-foto="depois"><strong><span>DEPOIS</span> Como ficou</strong><?php campoFoto('depois', 'depois'); ?></div>
+    </div>
+    <div class="comparar" data-comparar data-previa-par hidden>
+      <img class="comparar__depois" alt="Depois">
+      <img class="comparar__antes" alt="Antes">
+      <span class="comparar__barra" aria-hidden="true"></span>
+      <span class="comparar__rotulo comparar__rotulo--antes">Antes</span><span class="comparar__rotulo comparar__rotulo--depois">Depois</span>
+      <input type="range" min="0" max="100" value="50" aria-label="Arraste para comparar">
+    </div>
+    <div class="formulario--grade">
+      <label class="campo">Serviço<?= seletorCategoria() ?></label>
+      <label class="marcar"><input type="checkbox" name="depois_galeria" value="1" checked> Pôr a foto de depois também na galeria</label>
+    </div>
+    <button class="botao botao--laranja botao--grande" type="submit" data-enviar>Publicar antes e depois</button>
+  </form>
+
+  <section class="cartao">
+    <h2>Como fotografar</h2>
+    <ol class="dicas-foto">
+      <li><strong>Antes de começar a obra</strong>, tire a foto do ambiente vazio ou como está.</li>
+      <li>Marque onde ficou: fique no <strong>mesmo lugar</strong>, na mesma altura (de pé, celular na altura do peito).</li>
+      <li>Use o <strong>mesmo zoom</strong> e a câmera deitada nas duas fotos.</li>
+      <li>Depois de pronto, tire a foto de novo <strong>do mesmo ponto</strong>, com a mesma luz (de dia, cortinas abertas).</li>
+      <li>Se ficaram um pouco diferentes, use <em>Editar foto › Corte</em> com o mesmo formato (ex.: Deitado 4:3) nas duas.</li>
+    </ol>
+    <p class="dica">O site mostra um comparador com barra para arrastar. Com mais de um antes e depois, aparecem botões para o visitante trocar de obra.</p>
+    <?php if (count($fotos) >= 2): ?>
+    <details class="escolher">
+      <summary class="botao botao--linha">Montar com fotos já enviadas</summary>
+      <form method="post" class="escolher__form">
+        <?= Seguranca::campoCsrf() ?><input type="hidden" name="acao" value="par_escolher">
+        <label class="campo">Nome da obra<input name="titulo" maxlength="120" required></label>
+        <strong>Antes</strong>
+        <div class="miniaturas" role="radiogroup" aria-label="Foto de antes"><?php foreach ($fotos as $f): ?><label class="miniatura"><input type="radio" name="antes_id" value="<?= (int) $f['id'] ?>" required><img src="<?= e(Fotos::urlPainel($f)) ?>" alt="<?= e($f['titulo']) ?>" loading="lazy"></label><?php endforeach; ?></div>
+        <strong>Depois</strong>
+        <div class="miniaturas" role="radiogroup" aria-label="Foto de depois"><?php foreach ($fotos as $f): ?><label class="miniatura"><input type="radio" name="depois_id" value="<?= (int) $f['id'] ?>" required><img src="<?= e(Fotos::urlPainel($f)) ?>" alt="<?= e($f['titulo']) ?>" loading="lazy"></label><?php endforeach; ?></div>
+        <button class="botao botao--laranja" type="submit">Publicar</button>
+      </form>
+    </details>
+    <?php endif; ?>
+  </section>
+</div>
+
+<h2 class="titulo-secao">No site (<?= count($pares) ?>)</h2>
+<?php if (!$pares): ?>
+  <section class="cartao vazio-grande"><p><strong>Nenhum antes e depois ainda.</strong> Enquanto não houver, a seção fica escondida no site (nada de foto de exemplo).</p></section>
+<?php else: ?>
+<div class="lista-pares">
+  <?php foreach ($pares as $i => $par): $fa = $porId[$par['antes_id']] ?? null; $fd = $porId[$par['depois_id']] ?? null; if (!$fa || !$fd) continue; ?>
+  <article class="cartao par-cartao<?= $par['ativo'] ? '' : ' par-cartao--oculto' ?>">
+    <div class="comparar" data-comparar>
+      <img class="comparar__depois" src="<?= e(Fotos::urlPainel($fd)) ?>" alt="Depois" loading="lazy">
+      <img class="comparar__antes" src="<?= e(Fotos::urlPainel($fa)) ?>" alt="Antes" loading="lazy">
+      <span class="comparar__barra" aria-hidden="true"></span>
+      <span class="comparar__rotulo comparar__rotulo--antes">Antes</span><span class="comparar__rotulo comparar__rotulo--depois">Depois</span>
+      <input type="range" min="0" max="100" value="50" aria-label="Arraste para comparar">
+    </div>
+    <div class="par-cartao__corpo">
+      <form method="post" class="formulario">
+        <?= Seguranca::campoCsrf() ?><input type="hidden" name="acao" value="par_editar"><input type="hidden" name="par" value="<?= (int) $par['id'] ?>">
+        <label class="campo">Nome<input name="titulo" maxlength="120" required value="<?= e($par['titulo']) ?>"></label>
+        <div class="faq-item__rodape">
+          <label class="marcar"><input type="checkbox" name="ativo" value="1"<?= $par['ativo'] ? ' checked' : '' ?>> Mostrar no site</label>
+          <button class="botao botao--linha" type="submit">Salvar</button>
+        </div>
+      </form>
+      <div class="em-linha">
+        <form method="post"><?= Seguranca::campoCsrf() ?><input type="hidden" name="acao" value="par_mover"><input type="hidden" name="direcao" value="cima"><input type="hidden" name="par" value="<?= (int) $par['id'] ?>"><button class="seta" type="submit" aria-label="Mostrar antes"<?= $i === 0 ? ' disabled' : '' ?>>↑</button></form>
+        <form method="post"><?= Seguranca::campoCsrf() ?><input type="hidden" name="acao" value="par_mover"><input type="hidden" name="direcao" value="baixo"><input type="hidden" name="par" value="<?= (int) $par['id'] ?>"><button class="seta" type="submit" aria-label="Mostrar depois"<?= $i === count($pares) - 1 ? ' disabled' : '' ?>>↓</button></form>
+        <form method="post" data-confirmar="Excluir este antes e depois do site?"><?= Seguranca::campoCsrf() ?><input type="hidden" name="acao" value="par_excluir"><input type="hidden" name="par" value="<?= (int) $par['id'] ?>"><label class="marcar"><input type="checkbox" name="apagar_fotos" value="1"> apagar as fotos</label><button class="link-acao link-acao--perigo" type="submit">Excluir</button></form>
+      </div>
+    </div>
+  </article>
+  <?php endforeach; ?>
+</div>
+<?php endif; ?>
+
 <?php elseif ($aba === 'lugares'): ?>
 <!-- =================== LUGARES =================== -->
 <p class="dica">Escolha qual foto aparece em cada parte do site. Lugar sem foto mostra o desenho padrão da página.</p>
@@ -416,13 +569,6 @@ topo('Fotos', $u, 'fotos');
           <form method="post"><?= Seguranca::campoCsrf() ?><input type="hidden" name="acao" value="lugar_remover"><input type="hidden" name="lugar" value="<?= e($k) ?>"><button class="link-acao link-acao--perigo" type="submit">Remover daqui</button></form>
         <?php endif; ?>
       </div>
-      <?php if ($k === 'depois'): ?>
-        <form method="post" class="em-linha">
-          <?= Seguranca::campoCsrf() ?><input type="hidden" name="acao" value="comparacao_titulo">
-          <label class="campo">Descrição do antes e depois<input name="comparacao_titulo" maxlength="120" required value="<?= e(Conteudo::texto('comparacao_titulo')) ?>"></label>
-          <button class="botao botao--linha" type="submit">Salvar</button>
-        </form>
-      <?php endif; ?>
     </div>
   </section>
   <?php endforeach; ?>

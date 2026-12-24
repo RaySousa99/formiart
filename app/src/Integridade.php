@@ -11,7 +11,7 @@ final class Integridade
 {
     /** Pastas/arquivos que mudam pelo próprio painel e não entram no manifesto. */
     private const IGNORAR = ['#^uploads/obras/[a-f0-9]{32}\.webp$#', '#^conteudo\.json$#', '#^uploads/instagram/[a-f0-9]{32}\.jpg$#'];
-    private const EXTENSOES = ['html', 'htm', 'css', 'js', 'php', 'phtml', 'phar', 'json', 'svg', 'htaccess', 'webmanifest', 'txt', 'xml', 'ico', 'png', 'webp', 'jpg', 'jpeg', 'woff2', 'sh', 'py', 'pl', 'cgi', 'ini', 'inc', 'pht', 'phps', 'shtml', 'asp', 'aspx', 'jsp'];
+    private const EXTENSOES = ['html', 'htm', 'css', 'js', 'php', 'phtml', 'phar', 'json', 'svg', 'htaccess', 'webmanifest', 'txt', 'xml', 'ico', 'png', 'webp', 'jpg', 'jpeg', 'woff2', 'mp4', 'sh', 'py', 'pl', 'cgi', 'ini', 'inc', 'pht', 'phps', 'shtml', 'asp', 'aspx', 'jsp'];
 
     private static function manifestoArquivo(): string
     {

@@ -37,7 +37,6 @@ $grupos = [
     'Contatos' => ['Como o cliente fala com a Formi Art. Os botões de WhatsApp e Instagram do site usam estes dados.', ['whatsapp', 'whatsapp_exibicao', 'mensagem_padrao', 'instagram']],
     'Topo do site' => ['A primeira coisa que o visitante lê.', ['hero_etiqueta', 'hero_descricao']],
     'Atendimento' => ['Aparece na parte de contato.', ['regiao']],
-    'Antes e depois' => ['Texto que descreve as fotos do comparador (para quem usa leitor de tela).', ['comparacao_titulo']],
 ];
 $zap = Conteudo::texto('whatsapp');
 ?>

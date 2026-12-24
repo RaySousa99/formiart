@@ -58,7 +58,7 @@
 
     <nav class="nav" aria-label="Principal">
       <a href="#servicos">Serviços</a>
-      <a href="#antes-depois">Antes e depois</a>
+      <a href="#antes-depois" data-so-com-ad hidden>Antes e depois</a>
       <a href="#galeria">Obras</a>
       <a href="#perguntas">Dúvidas</a>
       <a href="#contato" class="btn btn--laranja btn--pequeno">Fazer orçamento</a>
@@ -75,7 +75,7 @@
   <div class="menu-mobile" id="menu-mobile" hidden>
     <nav class="container menu-mobile__lista" aria-label="Menu">
       <a href="#servicos"><span>01</span>Serviços</a>
-      <a href="#antes-depois"><span>02</span>Antes e depois</a>
+      <a href="#antes-depois" data-so-com-ad hidden><span>02</span>Antes e depois</a>
       <a href="#galeria"><span>03</span>Obras</a>
       <a href="#perguntas"><span>04</span>Dúvidas</a>
       <a href="#contato"><span>05</span>Contato</a>
@@ -105,8 +105,8 @@
 
     <div class="hero__visual entrada atraso-2">
       <div class="hero__foto" data-lugar="topo">
-        <!-- O painel troca esta foto (Fotos › Lugares do site › Topo). Ou troque por <img src="assets/img/hero.jpg" alt="Ripado e rodapé instalados pela Formi Art"> -->
-        <div class="foto-placeholder">Foto de destaque (ripado, boiserie ou piso)</div>
+        <!-- O painel troca esta foto (Fotos › Lugares do site › Topo do site) -->
+        <img src="assets/img/obra-boiserie-corredor.webp" alt="Boiserie com rodapé alto instalados pela Formi Art" width="723" height="1085" fetchpriority="high">
       </div>
 
       <!-- Selo animado da logo (assets/logo/selo-animado.svg) -->
@@ -137,7 +137,8 @@
     </div>
 
     <div class="bento">
-      <article class="bloco bloco--grande bloco--escuro revelar" data-lugar="servico_rodape">
+      <article class="bloco bloco--grande bloco--escuro bloco--com-foto revelar" data-lugar="servico_rodape">
+        <img class="bloco__fundo" src="assets/img/obra-rodape-escada.webp" alt="" loading="lazy" width="670" height="893">
         <div class="bloco__perfil" aria-hidden="true"><i></i><i></i><i></i></div>
         <h3>Rodapés</h3>
         <p>Rodapés da Santa Luzia e de outras marcas, em várias alturas e acabamentos, com cantos em 45° e emendas que não aparecem.</p>
@@ -154,7 +155,8 @@
         <p>Painéis ripados para TV, cabeceira, hall e fachadas internas.</p>
       </article>
 
-      <article class="bloco bloco--largo bloco--laranja revelar" data-lugar="servico_vinilico">
+      <article class="bloco bloco--largo bloco--laranja bloco--com-foto revelar" data-lugar="servico_vinilico">
+        <img class="bloco__fundo" src="assets/img/obra-vinilico-5.webp" alt="" loading="lazy" width="960" height="1127">
         <h3>Piso vinílico no piso, parede e teto</h3>
         <p>Vinílico não é só chão: dá para revestir paredes e tetos com o mesmo material, para um visual contínuo.</p>
       </article>
@@ -164,7 +166,8 @@
         <p>Piso laminado com manta e rodapé combinando, pronto para uso no mesmo dia.</p>
       </article>
 
-      <article class="bloco bloco--largo bloco--boiserie revelar" data-lugar="servico_boiserie">
+      <article class="bloco bloco--largo bloco--boiserie bloco--com-foto revelar" data-lugar="servico_boiserie">
+        <img class="bloco__fundo" src="assets/img/obra-boiserie-quarto.webp" alt="" loading="lazy" width="697" height="929">
         <h3>Boiseries</h3>
         <p>Molduras clássicas na parede, desenhadas na proporção do ambiente.</p>
       </article>
@@ -173,21 +176,18 @@
 </section>
 
 <!-- ============ ANTES E DEPOIS ============ -->
-<section class="antes-depois secao secao--escura" id="antes-depois">
+<section class="antes-depois secao secao--escura" id="antes-depois" hidden>
+  <!-- Aparece sozinha quando o painel tem pelo menos um antes e depois (Fotos › Antes e depois) -->
   <div class="container ad__grade">
     <div class="ad__texto revelar">
       <h2 class="titulo">Arraste e veja a diferença</h2>
       <p>O mesmo ambiente antes e depois da Formi Art. Puxe a barra para os lados.</p>
+      <div class="ad__pares" role="group" aria-label="Escolha a obra" hidden></div>
     </div>
 
     <div class="comparador revelar" data-comparador>
-      <!-- Troque cada placeholder por <img src="assets/img/antes-1.jpg" alt="..."> e <img src="assets/img/depois-1.jpg" alt="..."> -->
-      <div class="comparador__depois">
-        <div class="foto-placeholder foto-placeholder--depois"></div>
-      </div>
-      <div class="comparador__antes">
-        <div class="foto-placeholder foto-placeholder--antes"></div>
-      </div>
+      <div class="comparador__depois"></div>
+      <div class="comparador__antes"></div>
       <div class="comparador__barra" aria-hidden="true"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></span></div>
       <input type="range" min="0" max="100" value="50" class="comparador__controle" aria-label="Comparar antes e depois">
       <span class="comparador__rotulo comparador__rotulo--antes">Antes</span>
@@ -315,7 +315,7 @@
     </div>
     <nav class="footer__links" aria-label="Rodapé">
       <a href="#servicos">Serviços</a>
-      <a href="#antes-depois">Antes e depois</a>
+      <a href="#antes-depois" data-so-com-ad hidden>Antes e depois</a>
       <a href="#galeria">Obras</a>
       <a href="#perguntas">Dúvidas</a>
       <a href="https://www.instagram.com/formi_art/" data-instagram target="_blank" rel="noopener">Instagram</a>

@@ -49,7 +49,7 @@ DirectoryIndex index.html index.php
   # 7) LISTA BRANCA: só estes arquivos podem ser abertos. Qualquer outro
   #    (config, banco, backup, README, licenças, scripts...) → Acesso negado
   RewriteCond %{REQUEST_FILENAME} -f
-  RewriteCond %{REQUEST_URI} !\.(html|css|js|woff2|webp|png|jpe?g|svg|ico|webmanifest)$ [NC]
+  RewriteCond %{REQUEST_URI} !\.(html|css|js|woff2|webp|png|jpe?g|svg|ico|webmanifest|mp4)$ [NC]
   RewriteCond %{REQUEST_URI} !^/(conteudo\.json|robots\.txt|ai\.txt|\.well-known/(security\.txt|tdmrep\.json))$ [NC]
   RewriteCond %{REQUEST_URI} !^/painel/[a-z0-9\-]+\.php$ [NC]
   RewriteCond %{REQUEST_URI} !^/api/(orcamento|desafio)\.php$ [NC]
@@ -88,7 +88,7 @@ DirectoryIndex index.html index.php
   <FilesMatch "^conteudo\.json$">
     Header set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
-  <FilesMatch "\.(woff2|webp|png|svg|ico)$">
+  <FilesMatch "\.(woff2|webp|png|svg|ico|mp4)$">
     Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
 </IfModule>
@@ -98,6 +98,7 @@ DirectoryIndex index.html index.php
   AddType application/manifest+json .webmanifest
   AddType application/json .json
   AddType image/webp .webp
+  AddType video/mp4 .mp4
   AddDefaultCharset UTF-8
 </IfModule>
 
