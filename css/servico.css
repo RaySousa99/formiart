@@ -41,3 +41,11 @@
   .servico-topo__foto { max-width: 520px; aspect-ratio: 4 / 4.4; }
   .servico-topo__lead { font-size: 17px; }
 }
+
+/* Páginas de texto (Sobre, Contato, Termos) */
+.texto-legal { max-width: 820px; }
+.texto-legal > p, .texto-legal > ul + p { line-height: 1.7; color: var(--tinta-2); margin: 0 0 16px; max-width: 70ch; }
+.texto-legal .titulo--menor { margin: 48px 0 16px; }
+.texto-legal .servico-lista a, .texto-legal p a, .contato-lista a { color: var(--laranja-texto); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.texto-legal .servico-cuidados { margin-bottom: 32px; }
+.texto-legal > .servico-topo__lead { margin: 24px 0 8px; font-size: 19px; }

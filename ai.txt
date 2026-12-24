@@ -1,5 +1,10 @@
 # ai.txt — Formi Art
+# Assistentes e buscadores de IA podem ler as páginas públicas para responder
+# perguntas e citar o site (resumo em /llms.txt).
 # Nenhum conteúdo deste site (textos, fotos, logo e código) pode ser usado
-# para treinar, ajustar ou alimentar modelos de inteligência artificial.
+# para treinar ou ajustar modelos de inteligência artificial.
+# Content-Signal: search=yes, ai-input=yes, ai-train=no
 User-Agent: *
-Disallow: /
+Disallow: /painel/
+Disallow: /api/
+Allow: /

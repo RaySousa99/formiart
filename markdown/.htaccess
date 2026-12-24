@@ -1,0 +1,11 @@
+# Versões em Markdown das páginas, para assistentes de IA.
+# Liberadas aqui (a raiz nega arquivos .md, como o README).
+<FilesMatch "^[a-z0-9\-]+\.md$">
+  Require all granted
+</FilesMatch>
+<IfModule mod_headers.c>
+  # Não aparecem no Google (a página .html é a oficial); podem ser lidas por IA, sem treino
+  Header always set X-Robots-Tag "noindex, noai, noimageai"
+  Header always set Vary "Accept"
+  Header set Cache-Control "no-cache"
+</IfModule>

@@ -45,4 +45,19 @@
     <image:image><image:loc>https://formiart.com.br/assets/img/obra-boiserie-parede-inteira.webp</image:loc></image:image>
     <image:image><image:loc>https://formiart.com.br/assets/img/obra-boiserie-home-office.webp</image:loc></image:image>
   </url>
+  <url>
+    <loc>https://formiart.com.br/sobre.html</loc>
+    <lastmod>2026-12-24</lastmod>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://formiart.com.br/contato.html</loc>
+    <lastmod>2026-12-24</lastmod>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://formiart.com.br/termos.html</loc>
+    <lastmod>2026-12-24</lastmod>
+    <priority>0.5</priority>
+  </url>
 </urlset>

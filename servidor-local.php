@@ -30,6 +30,15 @@ if (is_dir($arquivo)) {
         if (is_file(rtrim($arquivo, '/') . '/' . $indice)) { $caminho = rtrim($caminho, '/') . '/' . $indice; $arquivo = __DIR__ . $caminho; break; }
     }
 }
+// Assistente de IA pedindo Markdown (Accept: text/markdown): entrega a versão .md, como o .htaccess
+if (stripos((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'text/markdown') !== false && preg_match('#^/([a-z0-9\-]+)\.html$#', $caminho, $m) && is_file(__DIR__ . '/markdown/' . $m[1] . '.md')) {
+    header('Content-Type: text/markdown; charset=utf-8');
+    header('Vary: Accept');
+    header('X-Robots-Tag: noindex, noai, noimageai');
+    readfile(__DIR__ . '/markdown/' . $m[1] . '.md');
+    return true;
+}
+
 // O arquivo pedido precisa estar DENTRO da pasta do projeto (defesa extra contra ../)
 $real = realpath($arquivo);
 $raiz = realpath(__DIR__);
@@ -37,7 +46,8 @@ if ($real !== false && !str_starts_with(str_replace('\\', '/', $real) . '/', str
 if (is_file($arquivo)) {
     $php = preg_match('#^/painel/[a-z0-9\-]+\.php$#', $caminho) || preg_match('#^/api/(orcamento|desafio)\.php$#', $caminho);
     $estatico = preg_match('#\.(html|css|js|woff2|webp|png|jpe?g|svg|ico|webmanifest|mp4)$#i', $caminho)
-        || preg_match('#^/(conteudo\.json|robots\.txt|ai\.txt|sitemap\.xml|\.well-known/(security\.txt|tdmrep\.json))$#', $caminho);
+        || preg_match('#^/markdown/[a-z0-9\-]+\.md$#', $caminho)
+        || preg_match('#^/(conteudo\.json|robots\.txt|ai\.txt|llms\.txt|sitemap\.xml|\.well-known/(security\.txt|tdmrep\.json))$#', $caminho);
     if (str_starts_with($caminho, '/uploads/obras/') && !preg_match('#^/uploads/obras/[a-f0-9]{32}\.webp$#', $caminho)) $negar();
     if (str_starts_with($caminho, '/uploads/instagram/') && !preg_match('#^/uploads/instagram/[a-f0-9]{32}\.jpg$#', $caminho)) $negar();
     if ($php) {
@@ -49,6 +59,15 @@ if (is_file($arquivo)) {
     }
     if (!$estatico) $negar();
     if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') $negar(405);
+    if ($caminho === '/index.html') {
+        // A inicial aponta o llms.txt e a versão em Markdown (como o .htaccess faz na Hostinger)
+        header('Content-Type: text/html; charset=utf-8');
+        header('Vary: Accept');
+        header('Link: </llms.txt>; rel="describedby"; type="text/plain", </markdown/index.md>; rel="alternate"; type="text/markdown"');
+        header('X-Content-Type-Options: nosniff');
+        readfile($arquivo);
+        return true;
+    }
     header('X-Content-Type-Options: nosniff');
     return false; // o servidor do PHP entrega o arquivo
 }

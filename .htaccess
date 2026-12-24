@@ -25,7 +25,9 @@ DirectoryIndex index.html index.php
   RewriteCond %{REQUEST_URI} !^/api/orcamento\.php$ [NC]
   RewriteRule ^ - [R=405,L]
 
-  # 3) Robôs de IA (treino, busca e agentes) não acessam nada
+  # 3) Robôs de IA podem LER as páginas públicas (Content-Signal: ai-train=no no robots.txt),
+  #    mas não entram no painel nem na API
+  RewriteCond %{REQUEST_URI} ^/(painel|api)/ [NC]
   RewriteCond %{HTTP_USER_AGENT} (GPTBot|ChatGPT-User|ChatGPT-Agent|OAI-SearchBot|ClaudeBot|Claude-User|Claude-SearchBot|Claude-Web|anthropic-ai|CCBot|Google-Extended|GoogleOther|Google-CloudVertexBot|PerplexityBot|Perplexity-User|Bytespider|Amazonbot|Applebot-Extended|meta-externalagent|meta-externalfetcher|FacebookBot|Diffbot|cohere-ai|YouBot|Omgili|ImagesiftBot|Timpibot|DuckAssistBot|MistralAI-User|PanguBot|AI2Bot|img2dataset|Webzio-Extended|iaskspider|Brightbot|DeepSeekBot|GrokBot|xAI-Bot|TikTokSpider|FriendlyCrawler|Kangaroo\ Bot|PetalBot|Crawl4AI|FirecrawlAgent|Jina|Scrapy) [NC]
   RewriteRule ^ - [F,L]
 
@@ -46,11 +48,19 @@ DirectoryIndex index.html index.php
   RewriteCond %{QUERY_STRING} (union.*select|concat\(|base64_|/etc/passwd|php://|expect://) [NC]
   RewriteRule ^ - [F,L]
 
+  # 6b) Assistentes de IA que pedem Markdown (Accept: text/markdown) recebem a versão em .md
+  RewriteCond %{HTTP:Accept} text/markdown [NC]
+  RewriteRule ^(index\.html)?$ markdown/index.md [L]
+  RewriteCond %{HTTP:Accept} text/markdown [NC]
+  RewriteCond %{DOCUMENT_ROOT}/markdown/$1.md -f
+  RewriteRule ^([a-z0-9\-]+)\.html$ markdown/$1.md [L]
+
   # 7) LISTA BRANCA: só estes arquivos podem ser abertos. Qualquer outro
   #    (config, banco, backup, README, licenças, scripts...) → Acesso negado
   RewriteCond %{REQUEST_FILENAME} -f
   RewriteCond %{REQUEST_URI} !\.(html|css|js|woff2|webp|png|jpe?g|svg|ico|webmanifest|mp4)$ [NC]
-  RewriteCond %{REQUEST_URI} !^/(conteudo\.json|robots\.txt|ai\.txt|sitemap\.xml|\.well-known/(security\.txt|tdmrep\.json))$ [NC]
+  RewriteCond %{REQUEST_URI} !^/markdown/[a-z0-9\-]+\.md$ [NC]
+  RewriteCond %{REQUEST_URI} !^/(conteudo\.json|robots\.txt|ai\.txt|llms\.txt|sitemap\.xml|\.well-known/(security\.txt|tdmrep\.json))$ [NC]
   RewriteCond %{REQUEST_URI} !^/painel/[a-z0-9\-]+\.php$ [NC]
   RewriteCond %{REQUEST_URI} !^/api/(orcamento|desafio)\.php$ [NC]
   RewriteRule ^ - [F,L]
@@ -66,7 +76,7 @@ DirectoryIndex index.html index.php
 <FilesMatch "(?i)\.(md|sql|sqlite|db|log|lock|bak|old|orig|swp|tmp|dist|ini|sh|yml|yaml|env|txt|git.*)$|config.*\.php$|composer\.(json|lock)$|package(-lock)?\.json$">
   Require all denied
 </FilesMatch>
-<FilesMatch "^(robots|ai|security)\.txt$">
+<FilesMatch "^(robots|ai|llms|security)\.txt$">
   Require all granted
 </FilesMatch>
 
@@ -84,6 +94,14 @@ DirectoryIndex index.html index.php
   # Pede às IAs que não usem o conteúdo para treino (padrões noai e TDMRep)
   Header always set X-Robots-Tag "noai, noimageai"
   Header always set tdm-reservation "1"
+
+  # Páginas: a resposta muda conforme o Accept (HTML ou Markdown); a inicial aponta o llms.txt e o Markdown
+  <FilesMatch "\.html$">
+    Header append Vary "Accept"
+  </FilesMatch>
+  <FilesMatch "^index\.html$">
+    Header set Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", </markdown/index.md>; rel=\"alternate\"; type=\"text/markdown\""
+  </FilesMatch>
 
   <FilesMatch "^conteudo\.json$">
     Header set Cache-Control "no-cache, must-revalidate"
@@ -112,6 +130,7 @@ DirectoryIndex index.html index.php
   AddType application/json .json
   AddType image/webp .webp
   AddType video/mp4 .mp4
+  AddType "text/markdown; charset=utf-8" .md
   AddDefaultCharset UTF-8
 </IfModule>
 
