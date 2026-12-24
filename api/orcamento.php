@@ -21,8 +21,8 @@ function responder(int $codigo, array $dados): never
 }
 
 (function (): void {
-    foreach (array_filter([getenv('FORMI_APP') ?: null, dirname(__DIR__, 2) . '/formiart-app', dirname(__DIR__) . '/app']) as $dir) {
-        if (is_file($dir . '/bootstrap.php') && is_file($dir . '/config.php')) { require $dir . '/bootstrap.php'; return; }
+    foreach (array_filter([getenv('FORMI_APP') ?: null, dirname(__DIR__) . '/app', dirname(__DIR__, 2) . '/formiart-app']) as $dir) {
+        if (is_file($dir . '/bootstrap.php')) { require $dir . '/bootstrap.php'; return; }
     }
     responder(503, ['ok' => false, 'erro' => 'indisponivel']);
 })();

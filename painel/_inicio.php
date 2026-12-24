@@ -6,8 +6,8 @@ declare(strict_types=1);
 (function (): void {
     $candidatos = array_filter([
         getenv('FORMI_APP') ?: null,
-        dirname(__DIR__, 2) . '/formiart-app',   // Hostinger: app fora da public_html
-        dirname(__DIR__) . '/app',               // desenvolvimento local
+        dirname(__DIR__) . '/app',               // código (atualizado pelo deploy); a parte privada fica em formiart-app
+        dirname(__DIR__, 2) . '/formiart-app',   // instalações antigas, com o código junto da parte privada
     ]);
     foreach ($candidatos as $dir) {
         if (is_file($dir . '/bootstrap.php')) { require $dir . '/bootstrap.php'; return; }

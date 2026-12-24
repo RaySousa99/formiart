@@ -38,7 +38,8 @@
     form.addEventListener('submit', function (e) {
       if (e.defaultPrevented) return;
       var b = form.querySelector('button[type="submit"]:not([name])');
-      if (b) { setTimeout(function () { b.disabled = true; b.textContent = 'Enviando…'; }, 0); }
+      // Botão só com ícone (ex.: Sair) fica desativado, mas mantém o ícone
+      if (b) { setTimeout(function () { b.disabled = true; if (!b.querySelector('svg')) b.textContent = 'Enviando…'; }, 0); }
     });
   });
 

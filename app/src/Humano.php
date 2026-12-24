@@ -110,11 +110,17 @@ final class Humano
     /** Atalho para formulários: confere $_POST e encerra com 403 se for robô. */
     public static function exigir(int $minBits = 15): void
     {
-        $motivo = self::verificar($_POST['prova_desafio'] ?? null, $_POST['prova_nonce'] ?? null, $_POST['prova_sinais'] ?? null, $minBits);
-        if ($motivo === null) return;
-        self::registrarBloqueio('Ação recusada: ' . $motivo);
+        if (self::conferir($minBits) === null) return;
         http_response_code(403);
         exit('Não conseguimos confirmar que é uma pessoa usando o navegador. Recarregue a página e tente de novo.');
+    }
+
+    /** Como exigir(), mas devolve o motivo (ou null) em vez de encerrar a página. */
+    public static function conferir(int $minBits = 15): ?string
+    {
+        $motivo = self::verificar($_POST['prova_desafio'] ?? null, $_POST['prova_nonce'] ?? null, $_POST['prova_sinais'] ?? null, $minBits);
+        if ($motivo !== null) self::registrarBloqueio('Ação recusada: ' . $motivo);
+        return $motivo;
     }
 
     private static function zerosIniciais(string $binario, int $bits): bool

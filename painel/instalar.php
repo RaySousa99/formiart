@@ -11,9 +11,14 @@
    ========================================================= */
 declare(strict_types=1);
 
+// $app = código do painel; $privado = onde ficam config.php e dados/ (na Hostinger: formiart-app, fora da public_html)
 $app = null;
-foreach (array_filter([getenv('FORMI_APP') ?: null, dirname(__DIR__, 2) . '/formiart-app', dirname(__DIR__) . '/app']) as $dir) {
+foreach (array_filter([getenv('FORMI_APP') ?: null, dirname(__DIR__) . '/app', dirname(__DIR__, 2) . '/formiart-app']) as $dir) {
     if (is_dir($dir) && is_file($dir . '/config.exemplo.php')) { $app = $dir; break; }
+}
+$privado = $app;
+foreach (array_filter([getenv('FORMI_PRIVADO') ?: null, dirname(__DIR__, 2) . '/formiart-app']) as $dir) {
+    if (is_file($dir . '/config.php')) { $privado = $dir; break; }
 }
 header('X-Frame-Options: DENY');
 header("Content-Security-Policy: default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; font-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'; object-src 'none'");
@@ -38,8 +43,8 @@ function apagarInstalador(string $app): void
     if (is_array($cfg) && ($cfg['ambiente'] ?? 'producao') === 'producao') @unlink(__FILE__);
 }
 
-if ($app && is_file($app . '/dados/instalado.lock')) {
-    apagarInstalador($app);
+if ($privado && is_file($privado . '/dados/instalado.lock')) {
+    apagarInstalador($privado);
     http_response_code(404);
     exit('Não encontrado.');
 }
@@ -119,7 +124,7 @@ function campoSenha(string $nome, string $rotulo, string $usuarioCampo = ''): vo
 }
 
 // ---------------- Passo 1: ainda sem config.php ----------------
-if (!$app || !is_file($app . '/config.php')) {
+if (!$app || !is_file($privado . '/config.php')) {
     $chave = base64_encode(random_bytes(32));
     $token = bin2hex(random_bytes(24));
     moldura(1, function () use ($chave, $token) { ?>

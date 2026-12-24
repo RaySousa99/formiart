@@ -182,7 +182,7 @@ final class Banco
     /** Cria as tabelas (usado só na instalação). */
     public static function instalarEsquema(): void
     {
-        $sql = file_get_contents(FORMI_APP . '/sql/' . self::driver() . '.sql');
+        $sql = file_get_contents(FORMI_CODIGO . '/sql/' . self::driver() . '.sql');
         foreach (array_filter(array_map('trim', explode(';', $sql))) as $comando) {
             self::pdo()->exec($comando);
         }

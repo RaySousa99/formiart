@@ -52,26 +52,40 @@ final class Seguranca
         return '<input type="hidden" name="csrf" value="' . self::e(self::tokenCsrf()) . '">' . Humano::campos(14);
     }
 
-    /** Bloqueia qualquer POST sem token válido ou vindo de outro site. */
-    public static function exigirPostSeguro(): void
+    /**
+     * Confere um POST sem encerrar a página. Devolve null se está tudo certo, ou o motivo:
+     * 'metodo', 'origem' (veio de outro site), 'csrf' (formulário vencido ou enviado 2 vezes)
+     * ou 'humano' (prova de pessoa vencida, repetida ou rápida demais).
+     */
+    public static function conferirPost(bool $exigirHumano = true): ?string
     {
-        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
-            http_response_code(405);
-            exit('Método não permitido.');
-        }
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') return 'metodo';
         if (!self::origemConfiavel()) {
             Registro::acao('bloqueio_origem', 'POST de origem desconhecida');
-            http_response_code(403);
-            exit('Origem não permitida.');
+            return 'origem';
         }
         $enviado = (string) ($_POST['csrf'] ?? '');
         if ($enviado === '' || empty($_SESSION['csrf']) || !hash_equals($_SESSION['csrf'], $enviado)) {
             Registro::acao('bloqueio_csrf', 'Token de formulário inválido');
-            http_response_code(403);
-            exit('Sessão do formulário expirou. Volte e tente de novo.');
+            return 'csrf';
         }
         // Só pessoas: prova de trabalho + sinais do navegador
-        Humano::exigir(14);
+        if ($exigirHumano && Humano::conferir(14) !== null) return 'humano';
+        return null;
+    }
+
+    /** Bloqueia qualquer POST sem token válido ou vindo de outro site. */
+    public static function exigirPostSeguro(): void
+    {
+        $motivo = self::conferirPost();
+        if ($motivo === null) return;
+        http_response_code($motivo === 'metodo' ? 405 : 403);
+        exit(match ($motivo) {
+            'metodo' => 'Método não permitido.',
+            'origem' => 'Origem não permitida.',
+            'csrf'   => 'Sessão do formulário expirou. Volte e tente de novo.',
+            default  => 'Não conseguimos confirmar que é uma pessoa usando o navegador. Recarregue a página e tente de novo.',
+        });
     }
 
     /** O pedido veio deste mesmo site? (cabeçalho Origin ou Referer) */

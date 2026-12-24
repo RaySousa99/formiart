@@ -147,12 +147,18 @@ final class Autenticacao
     }
 
     // ---------- Dispositivos conhecidos ----------
+    /** O mesmo navegador pode entrar nas duas contas: a marca é guardada separada por conta. */
+    private static function hashDispositivo(int $usuarioId, string $token): string
+    {
+        return hash('sha256', $usuarioId . ':' . $token);
+    }
+
     /** Marca o navegador com um cookie próprio; devolve true se é um dispositivo novo para essa conta. */
     private static function conferirDispositivo(array $u): bool
     {
         $token = (string) ($_COOKIE[self::COOKIE_DISPOSITIVO] ?? '');
         if (preg_match('/^[a-f0-9]{64}$/', $token)) {
-            $d = Banco::um('SELECT id FROM dispositivos WHERE usuario_id = ? AND token_hash = ?', [(int) $u['id'], hash('sha256', $token)]);
+            $d = Banco::um('SELECT id FROM dispositivos WHERE usuario_id = ? AND token_hash = ?', [(int) $u['id'], self::hashDispositivo((int) $u['id'], $token)]);
             if ($d) {
                 Banco::q('UPDATE dispositivos SET ultimo_uso = ? WHERE id = ?', [Banco::agora(), $d['id']]);
                 return false;
@@ -161,7 +167,7 @@ final class Autenticacao
             $token = bin2hex(random_bytes(32));
         }
         Banco::q('INSERT INTO dispositivos (usuario_id, token_hash, descricao, criado_em, ultimo_uso) VALUES (?, ?, ?, ?, ?)',
-            [(int) $u['id'], hash('sha256', $token), self::descreverDispositivo(), Banco::agora(), Banco::agora()]);
+            [(int) $u['id'], self::hashDispositivo((int) $u['id'], $token), self::descreverDispositivo(), Banco::agora(), Banco::agora()]);
         setcookie(self::COOKIE_DISPOSITIVO, $token, [
             'expires' => time() + 400 * 86400, 'path' => '/painel/', 'secure' => Seguranca::https(), 'httponly' => true, 'samesite' => 'Strict',
         ]);

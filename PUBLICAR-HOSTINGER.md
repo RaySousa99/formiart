@@ -19,12 +19,15 @@ Guia passo a passo para colocar o site e o painel da Formi Art no ar.
 ## 2. Onde cada pasta vai
 
 ```
-/home/SEU_USUARIO/
-├── formiart-app/        ← a pasta app/ do projeto (FORA da public_html)
-└── public_html/         ← todo o resto: index.html, css/, js/, assets/, painel/, api/, uploads/, .htaccess, .well-known/
+/home/SEU_USUARIO/domains/SEU-DOMINIO/
+├── formiart-app/        ← SÓ a parte privada: config.php e dados/ (FORA da public_html)
+└── public_html/         ← o repositório inteiro (deploy do GitHub), inclusive app/ com o código
 ```
 
-A pasta `app/` tem as senhas e o banco. **Ela fica fora da `public_html`**, onde ninguém consegue abrir pelo navegador. Se por algum motivo ela precisar ficar dentro, o `.htaccess` dela bloqueia o acesso, mas fora é o certo.
+- **`formiart-app/`** guarda os segredos: `config.php` (senha do banco, chave) e `dados/` (fotos originais, backups, registro, trava da instalação). Fica fora da `public_html`, onde nenhum navegador chega, e o deploy do GitHub nunca mexe nela.
+- **`public_html/app/`** é o código do painel. O deploy atualiza essa pasta sozinho e o `.htaccess` bloqueia qualquer acesso a ela pelo navegador.
+- O painel acha as duas sozinho: usa o código de `public_html/app` e, se existir `formiart-app/config.php`, a parte privada de lá.
+- Instalações antigas podiam ter cópias de `src/`, `sql/`, `bin/` e `bootstrap.php` dentro da `formiart-app`. Elas não são mais usadas e podem ser apagadas (deixe só `config.php` e `dados/`).
 
 Não envie para o servidor: `README.md`, `PUBLICAR-HOSTINGER.md`, `SEGURANCA.md`, `RELATORIO-SEGURANCA.md`, `testes/`, `servidor-local.php`, `assets/preview/`, `.gitignore`.
 
@@ -33,7 +36,7 @@ Não envie para o servidor: `README.md`, `PUBLICAR-HOSTINGER.md`, `SEGURANCA.md`
 **Antes de tudo, ligue o SSL (cadeado):** hPanel › Segurança › SSL › instale o certificado grátis do domínio e ative **Forçar HTTPS**. O site já força HTTPS sozinho em várias camadas: o `.htaccess` redireciona `http://` para `https://` (301), envia o cabeçalho HSTS (o navegador passa a usar só HTTPS por 2 anos) e a CSP traz `upgrade-insecure-requests`; o painel em PHP também redireciona; e, se o site for aberto num servidor sem `.htaccess` (GitHub Pages, por exemplo), o `js/inicio.js` faz o redirecionamento. Sem certificado instalado, o redirecionamento leva a um erro de segurança, então instale o SSL primeiro.
 
 1. Acesse `https://SEU-DOMINIO/painel/instalar.php`. Sem `config.php`, ele mostra uma **chave** e um **token** novos.
-2. No Gerenciador de Arquivos, copie `formiart-app/config.exemplo.php` para `formiart-app/config.php` e preencha:
+2. No Gerenciador de Arquivos, crie a pasta `formiart-app` (ao lado da `public_html`), copie `public_html/app/config.exemplo.php` para `formiart-app/config.php` e preencha:
    - dados do banco (passo 1)
    - `chave_app` e `token_instalacao` (gerados agora)
    - `pasta_site` → `'/home/SEU_USUARIO/public_html'`
@@ -52,19 +55,19 @@ Não envie para o servidor: `README.md`, `PUBLICAR-HOSTINGER.md`, `SEGURANCA.md`
 
 1. hPanel › **Tarefas Cron** › nova tarefa a cada hora:
    ```
-   php /home/SEU_USUARIO/formiart-app/bin/verificar-integridade.php
+   php /home/SEU_USUARIO/domains/SEU-DOMINIO/public_html/app/bin/verificar-integridade.php
    ```
    Se algum arquivo do site mudar sem você publicar, chega e-mail e o painel mostra o alerta.
 2. **Tranque os arquivos** (ninguém edita, troca nem apaga, nem por uma falha no site). No Terminal SSH:
    ```
-   php ~/formiart-app/bin/trancar-arquivos.php
+   php ~/domains/SEU-DOMINIO/public_html/app/bin/trancar-arquivos.php
    ```
    Continuam liberados só `conteudo.json` e `uploads/obras/`, que o painel usa.
 3. Para **você** atualizar o site: destranque, envie os arquivos, tranque de novo e aprove os arquivos em **Painel › Segurança** (pede sua senha):
    ```
-   php ~/formiart-app/bin/trancar-arquivos.php --destrancar
+   php ~/domains/SEU-DOMINIO/public_html/app/bin/trancar-arquivos.php --destrancar
    # ...envie os arquivos novos...
-   php ~/formiart-app/bin/trancar-arquivos.php
+   php ~/domains/SEU-DOMINIO/public_html/app/bin/trancar-arquivos.php
    ```
 4. hPanel › **Avançado › Configuração do PHP**: em *disable_functions* coloque `exec,shell_exec,system,passthru,proc_open,popen,pcntl_exec` (o painel não usa nenhuma delas).
 
@@ -72,18 +75,18 @@ Não envie para o servidor: `README.md`, `PUBLICAR-HOSTINGER.md`, `SEGURANCA.md`
 
 hPanel › **Tarefas Cron** › nova tarefa **1 vez por dia** (madrugada):
 ```
-php /home/SEU_USUARIO/formiart-app/bin/backup.php
+php /home/SEU_USUARIO/domains/SEU-DOMINIO/public_html/app/bin/backup.php
 ```
 Guarda os 14 backups mais recentes, cifrados, em `formiart-app/dados/backups/`. De vez em quando, baixe um em **Painel › Segurança › Baixar backup cifrado** e guarde fora do servidor.
 
 **Restaurar** (só pelo Terminal SSH; faz backup do estado atual antes):
 ```
-php ~/formiart-app/bin/restaurar.php ~/formiart-app/dados/backups/backup-AAAAMMDD-HHMMSS-xxxxxx.formi
+php ~/domains/SEU-DOMINIO/public_html/app/bin/restaurar.php ~/domains/SEU-DOMINIO/formiart-app/dados/backups/backup-AAAAMMDD-HHMMSS-xxxxxx.formi
 ```
 
 **Perdeu o celular e os códigos de recuperação?** Pelo Terminal SSH:
 ```
-php ~/formiart-app/bin/redefinir-2fa.php usuario
+php ~/domains/SEU-DOMINIO/public_html/app/bin/redefinir-2fa.php usuario
 ```
 Entre só com a senha e ative o 2FA de novo.
 
@@ -108,5 +111,5 @@ No painel, **Fotos › Instagram**: cole o ID da conta profissional, o token de 
 
 ## Se perder o acesso
 
-- **Esqueceu a senha:** pelo SSH, `php formiart-app/bin/criar-admin.php usuario "Nome"` cria uma senha nova.
+- **Esqueceu a senha:** pelo SSH, `php domains/SEU-DOMINIO/public_html/app/bin/criar-admin.php usuario "Nome"` cria uma senha nova.
 - **Perdeu o celular do 2FA:** entre com um dos códigos de recuperação. Sem códigos, use o comando acima e depois desative/ative o 2FA de novo.

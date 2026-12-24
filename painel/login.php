@@ -8,8 +8,14 @@ if (Autenticacao::usuario()) redirecionar('index.php');
 $etapa = !empty($_SESSION['pendente_2fa']) && $_SESSION['pendente_2fa']['ate'] > time() ? '2fa' : 'senha';
 $erro = '';
 
-if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
-    Seguranca::exigirPostSeguro();
+$motivo = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' ? Seguranca::conferirPost() : 'metodo';
+if ($motivo === 'origem') { http_response_code(403); exit('Origem não permitida.'); }
+if ($motivo === 'csrf' || $motivo === 'humano') {
+    // Página aberta há muito tempo, enviada 2 vezes ou voltada pelo navegador: mostra o formulário
+    // de novo, com códigos novos, em vez de uma página de erro. Nada é aceito sem os códigos certos.
+    $erro = 'A página ficou aberta muito tempo ou foi enviada duas vezes. Digite de novo e clique em ' . ($etapa === '2fa' ? 'Confirmar' : 'Entrar') . '.';
+}
+if ($motivo === null) {
     // Pequena espera fixa: deixa robôs de tentativa e erro bem mais lentos
     usleep(400000);
 

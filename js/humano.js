@@ -55,17 +55,26 @@
     var campo = form.querySelector('input[name="prova_desafio"]');
     if (!campo) return;
     var promessa = null;
+    var pendente = false; // já tem um envio a caminho: cliques extras são ignorados
     function comecar() { if (!promessa) promessa = resolver(campo.value); return promessa; }
     // Começa a calcular na primeira interação real com a página, para o envio ser imediato
     form.addEventListener('focusin', function (e) { if (e.isTrusted) comecar(); });
     form.addEventListener('pointerdown', function (e) { if (e.isTrusted) comecar(); });
 
     form.addEventListener('submit', function (e) {
-      // A prova já foi gasta (ex.: botão de baixar planilha): recarrega para pegar outra
-      if (form.dataset.usado === '1') { e.preventDefault(); e.stopImmediatePropagation(); location.reload(); return; }
+      // A prova já foi gasta. Num download (a página não muda) recarrega para pegar outra;
+      // nos outros casos é um clique repetido enquanto a página já está indo: só ignora
+      // (recarregar aqui cancelava o primeiro envio, ex.: clique duplo em Sair ou Entrar)
+      if (form.dataset.usado === '1') {
+        e.preventDefault(); e.stopImmediatePropagation();
+        if (form.hasAttribute('data-baixar')) location.reload();
+        return;
+      }
       if (form.dataset.provado === '1') return;
       e.preventDefault();
       e.stopImmediatePropagation();
+      if (pendente) return;
+      pendente = true;
       var quem = e.submitter || null;
       comecar().then(function (nonce) {
         form.querySelector('input[name="prova_nonce"]').value = nonce;
@@ -76,11 +85,13 @@
         // Se a pessoa clicou logo que a página abriu, espera um instante (o servidor recusa envios instantâneos)
         var espera = Math.max(0, 900 - (Date.now() - inicio));
         setTimeout(function () {
+          pendente = false;
           form.querySelector('input[name="prova_sinais"]').value = sinais();
           if (form.requestSubmit) form.requestSubmit(quem && quem.form === form ? quem : undefined);
           else HTMLFormElement.prototype.submit.call(form);
         }, espera);
       }, function (erro) {
+        pendente = false;
         alert('Não foi possível confirmar o envio: ' + erro.message);
       });
     }, true);

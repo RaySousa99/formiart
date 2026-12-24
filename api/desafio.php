@@ -13,8 +13,8 @@ header("Content-Security-Policy: default-src 'none'; frame-ancestors 'none'");
 header('X-Robots-Tag: noindex, nofollow, noai, noimageai');
 
 (function (): void {
-    foreach (array_filter([getenv('FORMI_APP') ?: null, dirname(__DIR__, 2) . '/formiart-app', dirname(__DIR__) . '/app']) as $dir) {
-        if (is_file($dir . '/bootstrap.php') && is_file($dir . '/config.php')) { require $dir . '/bootstrap.php'; return; }
+    foreach (array_filter([getenv('FORMI_APP') ?: null, dirname(__DIR__) . '/app', dirname(__DIR__, 2) . '/formiart-app']) as $dir) {
+        if (is_file($dir . '/bootstrap.php')) { require $dir . '/bootstrap.php'; return; }
     }
     http_response_code(503);
     exit('{"ok":false}');
