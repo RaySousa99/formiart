@@ -1,0 +1,74 @@
+/* =========================================================
+   ANTES E DEPOIS — comparador arrastável
+   ========================================================= */
+.ad__grade { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 56px; align-items: center; }
+.ad__texto p { margin-top: 20px; color: #BDBDB6; max-width: 26em; }
+
+.comparador {
+  --pos: 50%;
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--raio);
+  overflow: hidden;
+  user-select: none;
+  touch-action: pan-y;
+}
+.comparador__antes, .comparador__depois { position: absolute; inset: 0; }
+.comparador__antes { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+.comparador img { width: 100%; height: 100%; object-fit: cover; }
+
+.foto-placeholder--antes { background: repeating-linear-gradient(45deg, #3A3A38 0 12px, #333331 12px 24px); color: #9A9A93; font-size: 22px; }
+.foto-placeholder--depois { background: repeating-linear-gradient(90deg, #C9A27A 0 30px, #B88F66 30px 32px); color: #4A3320; font-size: 22px; }
+
+.comparador__barra {
+  position: absolute;
+  top: 0; bottom: 0;
+  left: var(--pos);
+  width: 3px;
+  margin-left: -1.5px;
+  background: #fff;
+  pointer-events: none;
+}
+.comparador__barra span {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 56px; height: 56px;
+  margin: -28px 0 0 -28px;
+  border-radius: 50%;
+  background: var(--laranja);
+  box-shadow: 0 10px 30px -8px rgba(0, 0, 0, .6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--tinta);
+}
+
+/* O controle invisível por cima: funciona com mouse, dedo e teclado */
+.comparador__controle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+.comparador:has(.comparador__controle:focus-visible) { outline: 3px solid var(--laranja); outline-offset: 4px; }
+
+.comparador__rotulo {
+  position: absolute;
+  top: 18px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  background: rgba(22, 22, 22, .7);
+  color: #fff;
+  pointer-events: none;
+}
+.comparador__rotulo--antes { left: 18px; }
+.comparador__rotulo--depois { right: 18px; background: var(--laranja); color: var(--tinta); }
+
+@media (max-width: 900px) {
+  .ad__grade { grid-template-columns: 1fr; gap: 36px; }
+}

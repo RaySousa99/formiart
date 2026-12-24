@@ -1,0 +1,75 @@
+/* =========================================================
+   CONTATO — canais + formulário que abre o WhatsApp
+   ========================================================= */
+.contato__grade { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 56px; align-items: start; }
+.contato__texto > p { margin-top: 20px; color: #BDBDB6; max-width: 26em; }
+
+.contato__canais { list-style: none; margin: 40px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.contato__canais a, .contato__canal-fixo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--carvao-2);
+  transition: background .3s, transform .3s var(--curva);
+}
+.contato__canais a:hover { background: #31312F; transform: translateX(6px); }
+.contato__canais svg { flex: none; color: var(--laranja); }
+.contato__canais a > span, .contato__canal-fixo > span { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
+.contato__canais small { font-size: 13px; color: #9A9A93; }
+.contato__canais strong { font-size: 17px; overflow-wrap: anywhere; }
+
+.formulario {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  padding: 36px;
+  border-radius: 24px;
+  background: var(--gesso);
+  color: var(--tinta);
+}
+.campo { display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 700; }
+.campo--inteiro { grid-column: 1 / -1; }
+.campo input, .campo textarea {
+  width: 100%;
+  padding: 14px 16px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: var(--branco);
+  color: var(--tinta);
+  font-weight: 500;
+  transition: border-color .25s;
+}
+.campo input { min-height: 52px; }
+.campo input:focus, .campo textarea:focus { outline: none; border-color: var(--laranja); }
+.campo input[aria-invalid="true"] { border-color: #B3261E; }
+.campo textarea { height: 130px; min-height: 130px; max-height: 130px; resize: none; overflow-y: auto; }
+
+.escolha { border: 0; margin: 0; padding: 0; }
+.escolha legend { padding: 0; margin-bottom: 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  padding: 10px 16px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 2px solid var(--linha);
+  background: var(--branco);
+  color: var(--tinta);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all .25s;
+}
+.chip:hover { border-color: var(--tinta); }
+.chip[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+
+.formulario__erro { grid-column: 1 / -1; color: #B3261E; font-weight: 700; font-size: 14px; }
+.formulario__enviar { grid-column: 1 / -1; }
+
+@media (max-width: 900px) {
+  .contato__grade { grid-template-columns: 1fr; gap: 40px; }
+}
+@media (max-width: 559px) {
+  .formulario { grid-template-columns: 1fr; padding: 24px; }
+}

@@ -1,0 +1,61 @@
+/* =========================================================
+   GALERIA COM FILTROS
+   ========================================================= */
+.filtros { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 32px; }
+.filtro {
+  padding: 10px 20px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 2px solid var(--tinta);
+  background: transparent;
+  color: var(--tinta);
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background .25s, color .25s;
+}
+.filtro:hover { background: rgba(22, 22, 22, .06); }
+.filtro[aria-pressed="true"] { background: var(--tinta); color: #fff; }
+
+.galeria__grade {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 260px;
+  gap: 16px;
+}
+
+.obra {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--raio);
+  animation: aparecer .5s var(--curva) both;
+}
+.obra--alta { grid-row: span 2; }
+.obra > img, .obra > .foto-placeholder { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--curva); }
+.obra:hover > img, .obra:hover > .foto-placeholder { transform: scale(1.06); }
+
+.obra figcaption {
+  position: absolute;
+  left: 12px; bottom: 12px; right: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .92);
+  backdrop-filter: blur(8px);
+  font-size: 14px;
+  line-height: 1.3;
+}
+.obra figcaption strong { font-weight: 700; }
+.obra figcaption span { color: var(--laranja-texto); font-weight: 700; white-space: nowrap; }
+
+@media (max-width: 900px) {
+  .galeria__grade { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 220px; }
+}
+@media (max-width: 479px) {
+  .galeria__grade { grid-template-columns: 1fr; grid-auto-rows: 210px; }
+  .obra--alta { grid-row: span 1; }
+}

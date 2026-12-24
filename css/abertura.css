@@ -1,0 +1,39 @@
+/* =========================================================
+   ABERTURA — logo animada na primeira visita
+   Some sozinha em ~2s (mesmo se o JS falhar) e com um clique.
+   ========================================================= */
+.abertura { display: none; }
+
+.js:not(.sem-abertura) .abertura {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--tinta);
+  animation: aberturaSai .6s cubic-bezier(.7, 0, .3, 1) 2.1s forwards;
+  cursor: pointer;
+}
+.abertura__selo {
+  width: min(320px, 70vw);
+  height: auto;
+  animation: aberturaSelo .6s cubic-bezier(.7, 0, .3, 1) 2.05s forwards;
+}
+.abertura.saindo { animation: aberturaSai .45s cubic-bezier(.7, 0, .3, 1) forwards; }
+
+/* Enquanto a abertura aparece, o conteúdo espera para animar depois */
+.js:not(.sem-abertura) .entrada,
+.js:not(.sem-abertura) .hero__titulo .linha > span { animation-delay: 2.3s; }
+.js:not(.sem-abertura) .atraso-1 { animation-delay: 2.42s; }
+.js:not(.sem-abertura) .atraso-2 { animation-delay: 2.6s; }
+.js:not(.sem-abertura) .atraso-3 { animation-delay: 2.8s; }
+.js:not(.sem-abertura) .hero__titulo .linha:nth-child(2) > span { animation-delay: 2.42s; }
+.js:not(.sem-abertura) .hero__titulo .linha:nth-child(3) > span { animation-delay: 2.54s; }
+
+@keyframes aberturaSai {
+  to { clip-path: inset(0 0 100% 0); visibility: hidden; }
+}
+@keyframes aberturaSelo {
+  to { transform: scale(.6) translateY(-40px); opacity: 0; }
+}

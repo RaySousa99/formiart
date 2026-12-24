@@ -1,0 +1,49 @@
+/* =========================================================
+   PERGUNTAS FREQUENTES (abrem e fecham)
+   ========================================================= */
+.faq__grade { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 56px; align-items: start; }
+.faq__intro { position: sticky; top: calc(var(--altura-header) + 32px); }
+.faq__intro p { margin: 18px 0 28px; color: var(--tinta-suave); }
+
+.pergunta { border-bottom: 1px solid var(--linha); }
+.pergunta summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 24px 0;
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  font-size: 21px;
+  letter-spacing: -0.01em;
+}
+.pergunta summary::-webkit-details-marker { display: none; }
+.pergunta summary::after {
+  content: "";
+  flex: none;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--tinta), var(--tinta)) center / 14px 2px no-repeat,
+    linear-gradient(var(--tinta), var(--tinta)) center / 2px 14px no-repeat,
+    var(--branco);
+  transition: transform .35s var(--curva), background-color .3s;
+}
+.pergunta[open] summary::after {
+  transform: rotate(45deg);
+  background:
+    linear-gradient(var(--tinta), var(--tinta)) center / 14px 2px no-repeat,
+    linear-gradient(var(--tinta), var(--tinta)) center / 2px 14px no-repeat,
+    var(--laranja);
+}
+.pergunta__resposta { padding: 0 56px 26px 0; color: var(--tinta-suave); }
+.pergunta[open] .pergunta__resposta { animation: subir .4s var(--curva); }
+
+@media (max-width: 900px) {
+  .faq__grade { grid-template-columns: 1fr; gap: 32px; }
+  .faq__intro { position: static; }
+  .pergunta summary { font-size: 19px; }
+  .pergunta__resposta { padding-right: 0; }
+}

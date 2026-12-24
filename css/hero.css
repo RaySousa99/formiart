@@ -1,0 +1,90 @@
+/* =========================================================
+   HERO
+   ========================================================= */
+.hero { position: relative; overflow: hidden; }
+.hero::before {
+  /* linhas finas de "ripado" no fundo */
+  content: "";
+  position: absolute;
+  inset: 0 0 0 55%;
+  background: repeating-linear-gradient(90deg, rgba(22, 22, 22, .04) 0 1px, transparent 1px 36px);
+  pointer-events: none;
+}
+
+.hero__grade {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+  gap: 56px;
+  align-items: center;
+  padding-top: 72px;
+  padding-bottom: 96px;
+}
+
+.hero__etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--tinta-2);
+  margin-bottom: 28px;
+}
+
+.hero__titulo {
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  font-size: clamp(48px, 7.4vw, 108px);
+  line-height: .92;
+  letter-spacing: -0.045em;
+}
+.linha--laranja { color: var(--laranja); }
+
+.hero__descricao { margin-top: 30px; max-width: 34em; font-size: 19px; color: var(--tinta-suave); }
+.hero__botoes { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 40px; }
+
+.hero__visual { position: relative; }
+.hero__foto {
+  aspect-ratio: 4 / 5;
+  border-radius: 200px 200px var(--raio) var(--raio); /* arco no topo, como um nicho */
+  overflow: hidden;
+  box-shadow: 0 40px 80px -40px rgba(22, 22, 22, .45);
+}
+.hero__foto img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Selo animado da logo */
+.selo {
+  position: absolute;
+  left: -70px;
+  top: 34%;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  box-shadow: 0 24px 48px -20px rgba(0, 0, 0, .6);
+}
+
+.hero__cartao {
+  position: absolute;
+  right: -18px;
+  bottom: 40px;
+  background: var(--branco);
+  border-radius: 14px;
+  padding: 16px 20px;
+  box-shadow: 0 24px 48px -24px rgba(22, 22, 22, .45);
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+.hero__cartao strong { font-family: var(--fonte-titulo); font-size: 18px; }
+.hero__cartao span { font-size: 14px; color: var(--tinta-suave); }
+
+@media (max-width: 900px) {
+  .hero__grade { grid-template-columns: 1fr; padding-top: 40px; padding-bottom: 72px; gap: 48px; }
+  .hero::before { inset: 50% 0 0 0; }
+  .hero__visual { max-width: 460px; width: 100%; margin: 0 auto; }
+  .selo { left: -12px; width: 132px; height: 132px; }
+  .hero__cartao { right: 12px; }
+}
+@media (max-width: 479px) {
+  .hero__botoes .btn { width: 100%; }
+}

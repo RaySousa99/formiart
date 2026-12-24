@@ -1,0 +1,76 @@
+# Formi Art — landing page
+
+Landing page da **Formi Art** (instalações especiais: rodapés Santa Luzia e outras marcas, roda-teto, ripados, piso vinílico no piso, parede e teto, laminados e boiseries).
+Instagram: [@formi_art](https://www.instagram.com/formi_art/)
+
+Desenvolvido por [Ray Sousa](https://raysousa.com.br/).
+
+## Como abrir
+
+Site estático: HTML, CSS e JavaScript puros. Abra `index.html` ou use o **Live Server** no VS Code.
+
+## Estrutura
+
+```
+formiart/
+├── index.html            ← página (cada parte marcada com ===== NOME =====)
+├── css/
+│   ├── base.css          ← cores da marca, fontes, botões (mude as cores em :root)
+│   ├── animacoes.css     ← entrada, revelar ao rolar, selo girando, pulso
+│   ├── header.css        ← cabeçalho e menu (computador / tablet / celular)
+│   ├── hero.css          ← topo com selo "Instalações especiais"
+│   ├── regua.css         ← faixa laranja em forma de régua
+│   ├── servicos.css      ← grade bento de serviços
+│   ├── antes-depois.css  ← comparador arrastável
+│   ├── galeria.css       ← obras com filtros
+│   ├── processo.css      ← como funciona
+│   ├── faq.css           ← perguntas frequentes
+│   ├── contato.css       ← canais + formulário
+│   ├── footer.css        ← rodapé
+│   └── whatsapp.css      ← botão flutuante
+├── js/
+│   ├── config.js         ← WhatsApp e mensagem padrão
+│   ├── dados.js          ← obras da galeria e perguntas (o painel vai editar isto)
+│   ├── menu.js           ← menu do celular/tablet
+│   ├── galeria.js        ← monta a galeria e os filtros
+│   ├── faq.js            ← monta as perguntas
+│   ├── antes-depois.js   ← comparador
+│   ├── animacoes.js      ← revelar ao rolar
+│   └── contato.js        ← chips e formulário → WhatsApp
+├── site.webmanifest      ← nome e ícones quando salvam o site na tela do celular
+└── assets/
+    ├── img/              ← fotos
+    ├── logo/
+    │   ├── selo-animado.svg        ← selo redondo animado (abertura e topo)
+    │   ├── selo.svg                ← selo parado (para impressão, posts)
+    │   ├── logo-animada.svg        ← logo horizontal animada (fundo claro)
+    │   ├── logo-animada-branca.svg ← logo horizontal animada (fundo escuro)
+    │   ├── logo.svg                ← logo horizontal parada (fundo claro)
+    │   └── logo-branca.svg         ← logo horizontal parada (fundo escuro)
+    └── icons/
+        ├── favicon.svg / favicon.ico / favicon-32.png ← ícone da aba
+        ├── apple-touch-icon.png    ← ícone no iPhone
+        ├── icon-192.png / icon-512.png ← ícones do Android
+        └── icone.svg               ← ícone grande com régua
+```
+
+## Logo animada
+
+As logos são SVG com as letras convertidas em desenho (não dependem de fonte instalada) e animação em CSS dentro do próprio arquivo:
+
+- **Selo:** o fundo aparece, as marcações da régua acendem uma a uma, o anel "INSTALAÇÕES ESPECIAIS • FORMI ART" entra girando e continua girando devagar, as letras de "Formi" sobem uma por uma, "Art" é escrito da esquerda para a direita, o traço laranja se desenha e um brilho passa por "Formi" a cada 6 s.
+- **Horizontal (cabeçalho):** mesmas entradas de letras, "Art" e traço.
+- Quem ativa "reduzir movimento" no aparelho vê a logo parada.
+
+A **abertura** (`css/abertura.css` e `js/abertura.js`) mostra o selo animado por ~2 s só na primeira visita de cada sessão; um clique ou tecla pula.
+
+## Pensando no painel de controle
+
+Tudo o que a Formi Art vai querer trocar sozinha (obras da galeria e perguntas frequentes) está em `js/dados.js`, num formato simples de lista. Quando o painel existir, ele só precisa gerar esse mesmo formato (ou servir um JSON igual) e o site continua funcionando sem mudar o HTML.
+
+## O que falta
+
+- Fotos: topo (`hero.jpg`), antes/depois (`antes-1.jpg`, `depois-1.jpg`) e obras da galeria (preencha `foto:` em `js/dados.js`)
+- Respostas das perguntas marcadas com `[ ]` em `js/dados.js`
+- Região atendida (`[REGIÃO]` no `index.html`)
+- Logo oficial em PNG/SVG, se quiserem trocar o logo em texto

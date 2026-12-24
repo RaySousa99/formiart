@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Formi Art | Instalações especiais: rodapés, ripados, piso vinílico e boiseries</title>
+  <meta name="description" content="Formi Art — instalações especiais em São Paulo: rodapés Santa Luzia e outras marcas, roda-teto, ripados, piso vinílico no piso, parede e teto, laminados e boiseries.">
+  <meta name="theme-color" content="#161616">
+  <script>
+    document.documentElement.classList.add('js');
+    // Abertura com a logo só na primeira visita da sessão (e nunca para quem reduz movimento)
+    try {
+      if (sessionStorage.getItem('formi-abertura') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('sem-abertura');
+      }
+    } catch (e) {}
+  </script>
+
+  <!-- Ícones -->
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icons/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+
+  <meta property="og:title" content="Formi Art — Instalações especiais">
+  <meta property="og:description" content="Rodapés, roda-teto, ripados, piso vinílico, laminados e boiseries.">
+  <meta property="og:type" content="website">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+
+  <!-- Estilos: um arquivo por parte do site -->
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/animacoes.css">
+  <link rel="stylesheet" href="css/header.css">
+  <link rel="stylesheet" href="css/hero.css">
+  <link rel="stylesheet" href="css/regua.css">
+  <link rel="stylesheet" href="css/servicos.css">
+  <link rel="stylesheet" href="css/antes-depois.css">
+  <link rel="stylesheet" href="css/galeria.css">
+  <link rel="stylesheet" href="css/processo.css">
+  <link rel="stylesheet" href="css/faq.css">
+  <link rel="stylesheet" href="css/contato.css">
+  <link rel="stylesheet" href="css/footer.css">
+  <link rel="stylesheet" href="css/whatsapp.css">
+  <link rel="stylesheet" href="css/abertura.css">
+</head>
+<body>
+
+<!-- ============ ABERTURA (logo animada, 1x por visita) ============ -->
+<div class="abertura" aria-hidden="true">
+  <img src="assets/logo/selo-animado.svg" alt="" class="abertura__selo" width="600" height="600">
+</div>
+
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<!-- ============ CABEÇALHO / MENU ============ -->
+<header class="header">
+  <div class="container header__barra">
+    <a href="#inicio" class="logo" aria-label="Formi Art, início">
+      <img src="assets/logo/logo-animada.svg" alt="Formi Art" class="logo__img" width="536" height="175">
+    </a>
+
+    <nav class="nav" aria-label="Principal">
+      <a href="#servicos">Serviços</a>
+      <a href="#antes-depois">Antes e depois</a>
+      <a href="#galeria">Obras</a>
+      <a href="#perguntas">Dúvidas</a>
+      <a href="#contato" class="btn btn--laranja btn--pequeno">Fazer orçamento</a>
+    </nav>
+
+    <div class="header__acoes">
+      <a href="#contato" class="btn btn--laranja btn--pequeno header__cta-tablet">Orçamento</a>
+      <button type="button" class="hamburguer" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-mobile">
+        <i></i><i></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="menu-mobile" id="menu-mobile" hidden>
+    <nav class="container menu-mobile__lista" aria-label="Menu">
+      <a href="#servicos"><span>01</span>Serviços</a>
+      <a href="#antes-depois"><span>02</span>Antes e depois</a>
+      <a href="#galeria"><span>03</span>Obras</a>
+      <a href="#perguntas"><span>04</span>Dúvidas</a>
+      <a href="#contato"><span>05</span>Contato</a>
+      <a href="#contato" class="btn btn--laranja menu-mobile__cta">Fazer orçamento</a>
+    </nav>
+  </div>
+</header>
+
+<main id="conteudo">
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="inicio">
+  <div class="container hero__grade">
+    <div class="hero__texto">
+      <p class="hero__etiqueta entrada"><span class="ponto"></span>Instalações especiais em São Paulo</p>
+      <h1 class="hero__titulo entrada atraso-1">
+        <span class="linha"><span>Cada rodapé,</span></span>
+        <span class="linha"><span>cada ripa,</span></span>
+        <span class="linha linha--laranja"><span>no lugar certo.</span></span>
+      </h1>
+      <p class="hero__descricao entrada atraso-2">Rodapés, roda-teto, ripados, piso vinílico no piso, parede e teto, laminados e boiseries. Instalação feita sob medida, com acabamento que dá para ver de perto.</p>
+      <div class="hero__botoes entrada atraso-3">
+        <a href="#contato" class="btn btn--laranja btn--grande">Fazer orçamento</a>
+        <a href="#galeria" class="btn btn--linha btn--grande">Ver obras</a>
+      </div>
+    </div>
+
+    <div class="hero__visual entrada atraso-2">
+      <div class="hero__foto">
+        <!-- Troque por <img src="assets/img/hero.jpg" alt="Ripado e rodapé instalados pela Formi Art"> -->
+        <div class="foto-placeholder">Foto de destaque (ripado, boiserie ou piso)</div>
+      </div>
+
+      <!-- Selo animado da logo (assets/logo/selo-animado.svg) -->
+      <img src="assets/logo/selo-animado.svg" alt="" class="selo" width="600" height="600">
+
+      <div class="hero__cartao">
+        <strong>Rodapés Santa Luzia</strong>
+        <span>e outras marcas</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RÉGUA (faixa animada) ============ -->
+<div class="regua" aria-label="Serviços">
+  <div class="regua__trilho">
+    <span>Rodapés</span><span>Roda-teto</span><span>Ripados</span><span>Piso vinílico</span><span>Laminados</span><span>Boiseries</span><span>Parede e teto</span>
+    <span aria-hidden="true">Rodapés</span><span aria-hidden="true">Roda-teto</span><span aria-hidden="true">Ripados</span><span aria-hidden="true">Piso vinílico</span><span aria-hidden="true">Laminados</span><span aria-hidden="true">Boiseries</span><span aria-hidden="true">Parede e teto</span>
+  </div>
+</div>
+
+<!-- ============ SERVIÇOS (grade bento) ============ -->
+<section class="servicos secao" id="servicos">
+  <div class="container">
+    <div class="secao__topo revelar">
+      <h2 class="titulo">O que a gente instala</h2>
+      <p>Do chão ao teto: escolha o acabamento e a Formi Art cuida da medição, do corte e da instalação.</p>
+    </div>
+
+    <div class="bento">
+      <article class="bloco bloco--grande bloco--escuro revelar">
+        <div class="bloco__perfil" aria-hidden="true"><i></i><i></i><i></i></div>
+        <h3>Rodapés</h3>
+        <p>Rodapés da Santa Luzia e de outras marcas, em várias alturas e acabamentos, com cantos em 45° e emendas que não aparecem.</p>
+        <a href="#contato" class="bloco__link">Orçar rodapés</a>
+      </article>
+
+      <article class="bloco revelar">
+        <h3>Roda-teto</h3>
+        <p>Molduras de teto que fecham o ambiente e escondem imperfeições entre parede e forro.</p>
+      </article>
+
+      <article class="bloco bloco--ripado revelar">
+        <h3>Ripados</h3>
+        <p>Painéis ripados para TV, cabeceira, hall e fachadas internas.</p>
+      </article>
+
+      <article class="bloco bloco--largo bloco--laranja revelar">
+        <h3>Piso vinílico no piso, parede e teto</h3>
+        <p>Vinílico não é só chão: dá para revestir paredes e tetos com o mesmo material, para um visual contínuo.</p>
+      </article>
+
+      <article class="bloco bloco--largo revelar">
+        <h3>Laminados</h3>
+        <p>Piso laminado com manta e rodapé combinando, pronto para uso no mesmo dia.</p>
+      </article>
+
+      <article class="bloco bloco--largo bloco--boiserie revelar">
+        <h3>Boiseries</h3>
+        <p>Molduras clássicas na parede, desenhadas na proporção do ambiente.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ANTES E DEPOIS ============ -->
+<section class="antes-depois secao secao--escura" id="antes-depois">
+  <div class="container ad__grade">
+    <div class="ad__texto revelar">
+      <h2 class="titulo">Arraste e veja a diferença</h2>
+      <p>O mesmo ambiente antes e depois da Formi Art. Puxe a barra para os lados.</p>
+    </div>
+
+    <div class="comparador revelar" data-comparador>
+      <!-- Troque cada placeholder por <img src="assets/img/antes-1.jpg" alt="..."> e <img src="assets/img/depois-1.jpg" alt="..."> -->
+      <div class="comparador__depois">
+        <div class="foto-placeholder foto-placeholder--depois"></div>
+      </div>
+      <div class="comparador__antes">
+        <div class="foto-placeholder foto-placeholder--antes"></div>
+      </div>
+      <div class="comparador__barra" aria-hidden="true"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></span></div>
+      <input type="range" min="0" max="100" value="50" class="comparador__controle" aria-label="Comparar antes e depois">
+      <span class="comparador__rotulo comparador__rotulo--antes">Antes</span>
+      <span class="comparador__rotulo comparador__rotulo--depois">Depois</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GALERIA COM FILTROS ============ -->
+<section class="galeria secao" id="galeria">
+  <div class="container">
+    <div class="secao__topo revelar">
+      <h2 class="titulo">Obras da Formi Art</h2>
+      <a href="https://www.instagram.com/formi_art/" target="_blank" rel="noopener" class="link-forte">Mais no Instagram @formi_art</a>
+    </div>
+
+    <div class="filtros revelar" role="group" aria-label="Filtrar obras">
+      <button type="button" class="filtro" aria-pressed="true" data-filtro="todos">Todas</button>
+      <button type="button" class="filtro" aria-pressed="false" data-filtro="rodape">Rodapés</button>
+      <button type="button" class="filtro" aria-pressed="false" data-filtro="ripado">Ripados</button>
+      <button type="button" class="filtro" aria-pressed="false" data-filtro="vinilico">Piso vinílico</button>
+      <button type="button" class="filtro" aria-pressed="false" data-filtro="boiserie">Boiseries</button>
+    </div>
+
+    <!-- As obras vêm de js/dados.js (no futuro, do painel de controle) -->
+    <div class="galeria__grade" id="galeria-grade"></div>
+  </div>
+</section>
+
+<!-- ============ COMO FUNCIONA ============ -->
+<section class="processo secao secao--cinza">
+  <div class="container">
+    <h2 class="titulo revelar">Como funciona</h2>
+    <ol class="etapas">
+      <li class="etapa revelar"><span class="etapa__num">1</span><h3>Manda as fotos</h3><p>Fotos e medidas aproximadas pelo WhatsApp.</p></li>
+      <li class="etapa revelar"><span class="etapa__num">2</span><h3>Medição</h3><p>Medimos o local e indicamos o material certo.</p></li>
+      <li class="etapa revelar"><span class="etapa__num">3</span><h3>Orçamento</h3><p>Valor e prazo combinados antes de começar.</p></li>
+      <li class="etapa revelar"><span class="etapa__num">4</span><h3>Instalação</h3><p>Obra limpa e ambiente pronto para usar.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ PERGUNTAS FREQUENTES ============ -->
+<section class="faq secao" id="perguntas">
+  <div class="container faq__grade">
+    <div class="faq__intro revelar">
+      <h2 class="titulo">Dúvidas comuns</h2>
+      <p>Não achou sua resposta? Chama no WhatsApp que a gente explica.</p>
+      <a href="#" class="btn btn--escuro btn--grande" data-whatsapp>Perguntar no WhatsApp</a>
+    </div>
+    <!-- Perguntas vêm de js/dados.js. As respostas entre [ ] precisam ser confirmadas com a Formi Art. -->
+    <div class="faq__lista revelar" id="faq-lista"></div>
+  </div>
+</section>
+
+<!-- ============ CONTATO ============ -->
+<section class="contato secao secao--escura" id="contato">
+  <div class="container contato__grade">
+    <div class="contato__texto revelar">
+      <h2 class="titulo">Bora deixar sua casa <span class="laranja">pronta?</span></h2>
+      <p>Preencha e a mensagem já chega pronta no WhatsApp da Formi Art.</p>
+
+      <ul class="contato__canais">
+        <li><a href="#" data-whatsapp>
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8z"/></svg>
+          <span><small>WhatsApp</small><strong data-campo="whatsappExibicao">(11) 97675-6998</strong></span></a></li>
+        <li><a href="https://www.instagram.com/formi_art/" target="_blank" rel="noopener">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>
+          <span><small>Instagram</small><strong>@formi_art</strong></span></a></li>
+        <li><span class="contato__canal-fixo">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          <span><small>Atendimento</small><strong>São Paulo e [REGIÃO]</strong></span></span></li>
+      </ul>
+    </div>
+
+    <form class="formulario revelar" id="form-orcamento" novalidate>
+      <label class="campo">Seu nome
+        <input type="text" name="nome" autocomplete="name" placeholder="Como podemos te chamar?" required>
+      </label>
+      <label class="campo">WhatsApp
+        <input type="tel" name="telefone" autocomplete="tel" placeholder="(11) 90000-0000" required>
+      </label>
+      <label class="campo campo--inteiro">Bairro ou cidade
+        <input type="text" name="local" placeholder="Ex.: Tatuapé, São Paulo">
+      </label>
+
+      <fieldset class="campo campo--inteiro escolha">
+        <legend>O que você quer instalar?</legend>
+        <div class="chips">
+          <button type="button" class="chip" aria-pressed="false">Rodapés</button>
+          <button type="button" class="chip" aria-pressed="false">Roda-teto</button>
+          <button type="button" class="chip" aria-pressed="false">Ripados</button>
+          <button type="button" class="chip" aria-pressed="false">Piso vinílico</button>
+          <button type="button" class="chip" aria-pressed="false">Laminados</button>
+          <button type="button" class="chip" aria-pressed="false">Boiseries</button>
+        </div>
+      </fieldset>
+
+      <label class="campo campo--inteiro">Conte um pouco sobre o ambiente
+        <textarea name="mensagem" placeholder="Cômodos, metragem aproximada, prazo…"></textarea>
+      </label>
+
+      <p class="formulario__erro" role="alert" hidden></p>
+
+      <button type="submit" class="btn btn--laranja btn--grande formulario__enviar">
+        Enviar pelo WhatsApp
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+      </button>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ RODAPÉ ============ -->
+<footer class="footer">
+  <div class="container footer__topo">
+    <div>
+      <a href="#inicio" class="logo logo--grande"><img src="assets/logo/logo-branca.svg" alt="Formi Art"  class="logo__img" width="536" height="175"></a>
+      <p>Instalações especiais: rodapés, roda-teto, ripados, piso vinílico, laminados e boiseries.</p>
+    </div>
+    <nav class="footer__links" aria-label="Rodapé">
+      <a href="#servicos">Serviços</a>
+      <a href="#antes-depois">Antes e depois</a>
+      <a href="#galeria">Obras</a>
+      <a href="#perguntas">Dúvidas</a>
+      <a href="https://www.instagram.com/formi_art/" target="_blank" rel="noopener">Instagram</a>
+    </nav>
+  </div>
+  <div class="container footer__base">
+    <span>© <span data-ano>2026</span> Formi Art. Todos os direitos reservados.</span>
+    <span>Site desenvolvido por <a href="https://raysousa.com.br/" target="_blank" rel="noopener">Ray Sousa</a></span>
+  </div>
+</footer>
+
+<a href="#" class="whatsapp-flutuante" aria-label="Falar no WhatsApp" data-whatsapp>
+  <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2z"/></svg>
+</a>
+
+<!-- Scripts: um arquivo por função -->
+<script src="js/abertura.js"></script>
+<script src="js/config.js"></script>
+<script src="js/dados.js"></script>
+<script src="js/menu.js"></script>
+<script src="js/galeria.js"></script>
+<script src="js/faq.js"></script>
+<script src="js/antes-depois.js"></script>
+<script src="js/animacoes.js"></script>
+<script src="js/contato.js"></script>
+</body>
+</html>

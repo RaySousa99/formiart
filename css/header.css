@@ -1,0 +1,94 @@
+/* =========================================================
+   CABEÇALHO E MENU
+   ========================================================= */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(239, 239, 235, .82);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border-bottom: 1px solid transparent;
+  transition: border-color .3s, background .3s;
+}
+.header.rolou { border-bottom-color: var(--linha); background: rgba(239, 239, 235, .94); }
+
+.header__barra { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: var(--altura-header); }
+
+/* Logo em texto: "Formi" laranja + "Art" cursivo */
+.logo { display: inline-flex; align-items: center; line-height: 1; }
+.logo__img { height: 44px; width: auto; transition: transform .4s var(--curva); }
+.logo:hover .logo__img { transform: rotate(-3deg) scale(1.04); }
+.logo--grande .logo__img { height: 76px; }
+
+.nav { display: flex; align-items: center; gap: 30px; font-weight: 600; font-size: 15px; }
+.nav > a:not(.btn) { position: relative; padding: 6px 0; }
+.nav > a:not(.btn)::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 2px;
+  background: var(--laranja);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform .35s var(--curva);
+}
+.nav > a:not(.btn):hover::after { transform: scaleX(1); transform-origin: left; }
+
+.header__acoes { display: none; align-items: center; gap: 10px; }
+
+.hamburguer {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--tinta);
+  cursor: pointer;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0;
+}
+.hamburguer i { display: block; width: 20px; height: 2px; background: #fff; border-radius: 2px; transition: transform .35s var(--curva); }
+.hamburguer.aberto i:nth-child(1) { transform: translateY(4px) rotate(45deg); }
+.hamburguer.aberto i:nth-child(2) { transform: translateY(-4px) rotate(-45deg); }
+
+.menu-mobile {
+  background: var(--carvao);
+  color: #fff;
+  animation: aparecer .3s var(--curva);
+  max-height: calc(100vh - var(--altura-header));
+  overflow-y: auto;
+}
+.menu-mobile__lista { display: flex; flex-direction: column; padding-top: 16px; padding-bottom: 32px; }
+.menu-mobile__lista > a:not(.btn) {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid #333331;
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  font-size: 32px;
+  letter-spacing: -0.02em;
+  opacity: 0;
+  animation: subir .5s var(--curva) forwards;
+}
+.menu-mobile__lista > a span { font-family: var(--fonte-texto); font-size: 13px; font-weight: 600; color: var(--laranja); letter-spacing: 0; }
+.menu-mobile__lista > a:nth-child(2) { animation-delay: .05s; }
+.menu-mobile__lista > a:nth-child(3) { animation-delay: .1s; }
+.menu-mobile__lista > a:nth-child(4) { animation-delay: .15s; }
+.menu-mobile__lista > a:nth-child(5) { animation-delay: .2s; }
+.menu-mobile__cta { margin-top: 24px; min-height: 54px; }
+
+@media (max-width: 1023px) {
+  .nav { display: none; }
+  .header__acoes { display: flex; }
+}
+@media (min-width: 1024px) {
+  .menu-mobile { display: none !important; }
+}
+@media (max-width: 479px) {
+  .header__cta-tablet { display: none; }
+}

@@ -1,0 +1,52 @@
+/* =========================================================
+   COMO FUNCIONA — etapas ligadas por uma linha
+   ========================================================= */
+.processo .titulo { margin-bottom: 64px; }
+
+.etapas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px;
+  position: relative;
+}
+.etapas::before {
+  content: "";
+  position: absolute;
+  left: 28px; right: 28px; top: 28px;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--tinta) 0 8px, transparent 8px 16px);
+  opacity: .35;
+}
+
+.etapa { position: relative; }
+.etapa__num {
+  position: relative;
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--tinta);
+  color: #fff;
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  font-size: 24px;
+  margin-bottom: 22px;
+  transition: background .3s, color .3s, transform .3s var(--curva);
+}
+.etapa:hover .etapa__num { background: var(--laranja); color: var(--tinta); transform: scale(1.08); }
+.etapa h3 { font-family: var(--fonte-titulo); font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+.etapa p { color: var(--tinta-suave); font-size: 16px; }
+
+@media (max-width: 900px) {
+  .etapas { grid-template-columns: 1fr 1fr; }
+  .etapas::before { display: none; }
+}
+@media (max-width: 479px) {
+  .etapas { grid-template-columns: 1fr; gap: 28px; }
+  .etapa { display: grid; grid-template-columns: 56px 1fr; column-gap: 18px; }
+  .etapa__num { grid-row: span 2; margin: 0; }
+}

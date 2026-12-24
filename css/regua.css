@@ -1,0 +1,45 @@
+/* =========================================================
+   RÉGUA — faixa com marcações de medida e serviços passando
+   ========================================================= */
+.regua {
+  position: relative;
+  overflow: hidden;
+  background: var(--laranja);
+  color: var(--tinta);
+  padding: 30px 0 20px;
+}
+.regua::before {
+  /* marcações da régua: traço grande a cada 10, pequeno a cada 1 */
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 18px;
+  background:
+    repeating-linear-gradient(90deg, var(--tinta) 0 2px, transparent 2px 100px) top / 100% 18px no-repeat,
+    repeating-linear-gradient(90deg, var(--tinta) 0 1px, transparent 1px 10px) top / 100% 8px no-repeat;
+  opacity: .85;
+}
+
+.regua__trilho { display: flex; width: max-content; animation: deslizar 34s linear infinite; }
+.regua:hover .regua__trilho { animation-play-state: paused; }
+.regua__trilho span {
+  display: inline-flex;
+  align-items: center;
+  gap: 28px;
+  padding-right: 28px;
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  font-size: 34px;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.regua__trilho span::after {
+  content: "";
+  width: 14px; height: 14px;
+  border: 3px solid var(--tinta);
+  border-radius: 50%;
+}
+
+@media (max-width: 639px) {
+  .regua__trilho span { font-size: 24px; gap: 20px; padding-right: 20px; }
+}
