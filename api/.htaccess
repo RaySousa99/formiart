@@ -1,0 +1,8 @@
+# API pública: só o recebimento de orçamentos
+Options -Indexes
+<FilesMatch ".*">
+  Require all denied
+</FilesMatch>
+<FilesMatch "^orcamento\.php$">
+  Require all granted
+</FilesMatch>

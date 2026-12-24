@@ -1,25 +1,37 @@
 /* =========================================================
-   CONTATO — links do WhatsApp, chips e formulário
+   CONTATO — links do WhatsApp/Instagram, chips e formulário.
+   O pedido é salvo no painel (api/orcamento.php) e a mensagem
+   pronta abre no WhatsApp da Formi Art.
    ========================================================= */
 (function () {
-  var cfg = window.FORMI_CONFIG || {};
+  var site = window.FormiSite = window.FormiSite || {};
+  var abertoEm = Date.now();
+
+  function cfg() { return window.FORMI_CONFIG || {}; }
 
   function linkWhatsApp(texto) {
-    var numero = (cfg.whatsapp || '').replace(/\D/g, '');
-    if (!numero) return null;
-    return 'https://wa.me/' + numero + '?text=' + encodeURIComponent(texto || cfg.mensagemPadrao || '');
+    var numero = String(cfg().whatsapp || '').replace(/\D/g, '');
+    if (!/^55\d{10,11}$/.test(numero)) return null;
+    return 'https://wa.me/' + numero + '?text=' + encodeURIComponent(texto || cfg().mensagemPadrao || '');
   }
 
-  document.querySelectorAll('[data-campo]').forEach(function (el) {
-    var v = cfg[el.getAttribute('data-campo')];
-    if (v) el.textContent = v;
-  });
-
-  document.querySelectorAll('[data-whatsapp]').forEach(function (el) {
-    var url = linkWhatsApp();
-    if (url) { el.href = url; el.target = '_blank'; el.rel = 'noopener'; }
-    else { el.href = '#contato'; }
-  });
+  site.aplicarContatos = function () {
+    var c = cfg();
+    document.querySelectorAll('[data-campo]').forEach(function (el) {
+      var v = c[el.getAttribute('data-campo')];
+      if (v) el.textContent = v;
+    });
+    document.querySelectorAll('[data-whatsapp]').forEach(function (el) {
+      var url = linkWhatsApp();
+      if (url) { el.href = url; el.target = '_blank'; el.rel = 'noopener noreferrer'; }
+      else { el.href = '#contato'; }
+    });
+    if (c.instagram && /^[A-Za-z0-9._]{1,30}$/.test(c.instagram)) {
+      document.querySelectorAll('[data-instagram]').forEach(function (a) { a.href = 'https://www.instagram.com/' + c.instagram + '/'; });
+      document.querySelectorAll('[data-instagram-texto]').forEach(function (el) { el.textContent = '@' + c.instagram; });
+    }
+  };
+  site.aplicarContatos();
 
   document.querySelectorAll('.chip').forEach(function (chip) {
     chip.addEventListener('click', function () {
@@ -37,6 +49,19 @@
     if (campo) { campo.setAttribute('aria-invalid', 'true'); campo.focus(); }
   }
 
+  // Salva no painel. Não espera a resposta para não atrasar o WhatsApp.
+  function salvarNoPainel(dados) {
+    try {
+      fetch('api/orcamento.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(dados),
+        keepalive: true,
+        credentials: 'omit'
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     erro.hidden = true;
@@ -44,21 +69,29 @@
 
     var nome = form.nome.value.trim();
     var tel = form.telefone.value.trim();
+    var local = form.local.value.trim();
+    var mensagem = form.mensagem.value.trim();
     var servicos = Array.prototype.map.call(form.querySelectorAll('.chip[aria-pressed="true"]'), function (c) { return c.textContent.trim(); });
 
-    if (!nome) return falhar('Escreva seu nome para continuar.', form.nome);
+    if (nome.length < 2) return falhar('Escreva seu nome para continuar.', form.nome);
     if (tel.replace(/\D/g, '').length < 10) return falhar('Informe um WhatsApp com DDD, por exemplo (11) 90000-0000.', form.telefone);
     if (!servicos.length) return falhar('Escolha pelo menos um serviço.');
 
+    var url;
     var linhas = ['Olá, Formi Art! Quero um orçamento pelo site.', '',
       '*Nome:* ' + nome,
       '*WhatsApp:* ' + tel];
-    if (form.local.value.trim()) linhas.push('*Local:* ' + form.local.value.trim());
+    if (local) linhas.push('*Local:* ' + local);
     linhas.push('*Serviços:* ' + servicos.join(', '));
-    if (form.mensagem.value.trim()) linhas.push('*Sobre o ambiente:* ' + form.mensagem.value.trim());
+    if (mensagem) linhas.push('*Sobre o ambiente:* ' + mensagem);
+    url = linkWhatsApp(linhas.join('\n'));
+    if (!url) return falhar('O WhatsApp da empresa não está configurado.');
 
-    var url = linkWhatsApp(linhas.join('\n'));
-    if (!url) return falhar('O WhatsApp da empresa não está configurado (js/config.js).');
+    salvarNoPainel({
+      nome: nome, telefone: tel, local: local, mensagem: mensagem, servicos: servicos,
+      site: form.site ? form.site.value : '',
+      tempo: Date.now() - abertoEm
+    });
     window.open(url, '_blank', 'noopener');
   });
 })();

@@ -1,0 +1,34 @@
+<?php
+/* Base de todas as páginas do painel: acha o app privado,
+   liga os cabeçalhos de segurança e a sessão. */
+declare(strict_types=1);
+
+(function (): void {
+    $candidatos = array_filter([
+        getenv('FORMI_APP') ?: null,
+        dirname(__DIR__, 2) . '/formiart-app',   // Hostinger: app fora da public_html
+        dirname(__DIR__) . '/app',               // desenvolvimento local
+    ]);
+    foreach ($candidatos as $dir) {
+        if (is_file($dir . '/bootstrap.php')) { require $dir . '/bootstrap.php'; return; }
+    }
+    http_response_code(503);
+    exit('Painel ainda não instalado.');
+})();
+
+Seguranca::cabecalhosPainel();
+Autenticacao::iniciarSessao();
+
+/** Mensagem que aparece uma vez na próxima tela. */
+function avisar(string $texto, string $tipo = 'ok'): void
+{
+    $_SESSION['flash'] = ['texto' => $texto, 'tipo' => $tipo];
+}
+
+function redirecionar(string $pagina): never
+{
+    // Só páginas internas do painel
+    if (!preg_match('/^[a-z0-9\-]+\.php(\?[a-z0-9=&_\-]*)?$/i', $pagina)) $pagina = 'index.php';
+    header('Location: ' . $pagina, true, 303);
+    exit;
+}

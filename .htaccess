@@ -1,0 +1,70 @@
+# =========================================================
+#  SEGURANÇA DO SITE (Apache / LiteSpeed da Hostinger)
+# =========================================================
+
+Options -Indexes -MultiViews
+ServerSignature Off
+DirectoryIndex index.html index.php
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # 1) Sempre HTTPS
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # 2) Pastas e arquivos que nunca podem ser abertos pelo navegador
+  RewriteRule (^|/)\.(?!well-known/) - [F,L]
+  RewriteRule ^app(/|$) - [F,L]
+  RewriteRule ^painel/_ - [F,L]
+  RewriteRule ^painel/assets/.*\.php$ - [F,L]
+
+  # 3) Bloqueia tentativas comuns de ataque na URL
+  RewriteCond %{QUERY_STRING} (<|%3C).*script.*(>|%3E) [NC,OR]
+  RewriteCond %{QUERY_STRING} (\.\./|\.\.%2f|%2e%2e) [NC,OR]
+  RewriteCond %{QUERY_STRING} (union.*select|concat\(|base64_|/etc/passwd) [NC]
+  RewriteRule ^ - [F,L]
+
+  # 4) Nenhum PHP fora do painel e da API
+  RewriteCond %{REQUEST_URI} \.(php|phtml|phar|php\d)$ [NC]
+  RewriteCond %{REQUEST_URI} !^/painel/[a-z0-9\-]+\.php$ [NC]
+  RewriteCond %{REQUEST_URI} !^/api/orcamento\.php$ [NC]
+  RewriteRule ^ - [F,L]
+</IfModule>
+
+# Arquivos de configuração, backup e documentação
+<FilesMatch "(?i)\.(md|sql|sqlite|db|log|lock|bak|old|orig|swp|tmp|dist|ini|sh|yml|yaml|env|git.*)$|config\.exemplo\.php$|composer\.(json|lock)$|package(-lock)?\.json$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always unset X-Powered-By
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  # Só roda código e carrega arquivos do próprio site (bloqueia scripts injetados)
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
+
+  # Conteúdo publicado pelo painel: sempre o mais novo
+  <FilesMatch "^conteudo\.json$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+  # Fontes, ícones e fotos: cache longo
+  <FilesMatch "\.(woff2|webp|png|svg|ico)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_mime.c>
+  AddType font/woff2 .woff2
+  AddType application/manifest+json .webmanifest
+  AddType image/webp .webp
+  AddDefaultCharset UTF-8
+</IfModule>
+
+ErrorDocument 403 "Acesso negado."
+ErrorDocument 404 "Página não encontrada."

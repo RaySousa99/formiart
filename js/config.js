@@ -9,5 +9,8 @@ window.FORMI_CONFIG = {
   whatsappExibicao: '(11) 97675-6998',
 
   // Mensagem do botão flutuante e do "Perguntar no WhatsApp"
+  // Instagram (sem @)
+  instagram: 'formi_art',
+
   mensagemPadrao: 'Olá, Formi Art! Vi o site e queria um orçamento.'
 };

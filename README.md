@@ -24,6 +24,21 @@ Desenvolvido por [Ray Sousa](https://raysousa.com.br/).
 - Formulário de orçamento que abre o WhatsApp com a mensagem pronta
 - Responsivo, acessível pelo teclado e respeita "reduzir movimento"
 
+## Painel de controle
+
+O site tem um painel em `/painel/` (PHP 8.1+ e MySQL, pensado para a Hostinger) para a Formi Art cuidar sozinha de:
+
+- **Pedidos de orçamento** enviados pelo formulário (status, responder no WhatsApp, exportar planilha)
+- **Obras e fotos** da galeria e do **antes e depois** (fotos tratadas e convertidas automaticamente)
+- **Perguntas frequentes**
+- **Textos e contatos** (WhatsApp, Instagram, região, textos do topo)
+- **Segurança**: registro de atividades e alerta se algum arquivo do site for alterado
+
+O painel publica um `conteudo.json` que o site lê; se o banco cair, o site continua no ar.
+
+- Como publicar: [PUBLICAR-HOSTINGER.md](PUBLICAR-HOSTINGER.md)
+- O que protege o site e o painel: [SEGURANCA.md](SEGURANCA.md)
+
 ## Como abrir
 
 Site estático: HTML, CSS e JavaScript puros. Abra `index.html` ou use o **Live Server** no VS Code.
@@ -33,7 +48,17 @@ Site estático: HTML, CSS e JavaScript puros. Abra `index.html` ou use o **Live 
 ```
 formiart/
 ├── index.html            ← página (cada parte marcada com ===== NOME =====)
+├── .htaccess             ← HTTPS, cabeçalhos de segurança, CSP e bloqueios
+├── app/                  ← núcleo PRIVADO do painel (vai FORA da public_html)
+│   ├── bootstrap.php, config.exemplo.php
+│   ├── src/              ← Banco, Seguranca, Autenticacao, Totp, Imagens, Conteudo, Integridade, Registro
+│   ├── sql/              ← tabelas (MySQL e SQLite para testes)
+│   └── bin/              ← comandos: criar-admin, gerar-manifesto, verificar-integridade
+├── painel/               ← telas do painel (login, resumo, pedidos, obras, perguntas, textos, segurança, conta)
+├── api/orcamento.php     ← recebe o formulário do site
+├── uploads/obras/        ← fotos enviadas pelo painel (só .webp, nada executa)
 ├── css/
+│   ├── fontes.css        ← fontes servidas pelo próprio site
 │   ├── base.css          ← cores da marca, fontes, botões (mude as cores em :root)
 │   ├── animacoes.css     ← entrada, revelar ao rolar, selo girando, pulso
 │   ├── header.css        ← cabeçalho e menu (computador / tablet / celular)
@@ -48,6 +73,8 @@ formiart/
 │   ├── footer.css        ← rodapé
 │   └── whatsapp.css      ← botão flutuante
 ├── js/
+│   ├── inicio.js         ← roda antes da página aparecer
+│   ├── conteudo.js       ← lê o conteudo.json publicado pelo painel
 │   ├── config.js         ← WhatsApp e mensagem padrão
 │   ├── dados.js          ← obras da galeria e perguntas (o painel vai editar isto)
 │   ├── menu.js           ← menu do celular/tablet

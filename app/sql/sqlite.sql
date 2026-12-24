@@ -1,0 +1,79 @@
+CREATE TABLE IF NOT EXISTS usuarios (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  nome TEXT NOT NULL,
+  usuario TEXT NOT NULL UNIQUE,
+  senha_hash TEXT NOT NULL,
+  totp_segredo TEXT NULL,
+  totp_ativo INTEGER NOT NULL DEFAULT 0,
+  totp_ultimo_passo INTEGER NOT NULL DEFAULT 0,
+  codigos_recuperacao TEXT NULL,
+  sessao_versao INTEGER NOT NULL DEFAULT 1,
+  criado_em TEXT NOT NULL,
+  ultimo_login_em TEXT NULL,
+  ultimo_login_ip TEXT NULL
+);
+
+CREATE TABLE IF NOT EXISTS tentativas (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  chave TEXT NOT NULL,
+  quando TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_tentativas ON tentativas (chave, quando);
+
+CREATE TABLE IF NOT EXISTS registro (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  usuario_id INTEGER NULL,
+  acao TEXT NOT NULL,
+  detalhe TEXT NOT NULL DEFAULT '',
+  ip TEXT NOT NULL DEFAULT '',
+  quando TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS obras (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  titulo TEXT NOT NULL,
+  categoria TEXT NOT NULL,
+  rotulo TEXT NOT NULL,
+  foto TEXT NOT NULL DEFAULT '',
+  alta INTEGER NOT NULL DEFAULT 0,
+  ordem INTEGER NOT NULL DEFAULT 0,
+  ativo INTEGER NOT NULL DEFAULT 1,
+  criado_em TEXT NOT NULL,
+  atualizado_em TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS comparacoes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  titulo TEXT NOT NULL,
+  foto_antes TEXT NOT NULL,
+  foto_depois TEXT NOT NULL,
+  ativo INTEGER NOT NULL DEFAULT 1,
+  criado_em TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS perguntas (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  pergunta TEXT NOT NULL,
+  resposta TEXT NOT NULL,
+  ordem INTEGER NOT NULL DEFAULT 0,
+  ativo INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS textos (
+  chave TEXT PRIMARY KEY,
+  valor TEXT NOT NULL,
+  atualizado_em TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS pedidos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  nome TEXT NOT NULL,
+  telefone TEXT NOT NULL,
+  local TEXT NOT NULL DEFAULT '',
+  servicos TEXT NOT NULL DEFAULT '',
+  mensagem TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'novo',
+  ip_hash TEXT NOT NULL DEFAULT '',
+  criado_em TEXT NOT NULL,
+  atualizado_em TEXT NOT NULL
+)

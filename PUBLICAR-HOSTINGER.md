@@ -1,0 +1,66 @@
+# Publicar na Hostinger com segurança
+
+Guia passo a passo para colocar o site e o painel da Formi Art no ar.
+
+## 0. Antes de tudo (contas)
+
+- [ ] Ative a **verificação em duas etapas na Hostinger** (hPanel › Perfil › Segurança).
+- [ ] Ative a **verificação em duas etapas no GitHub**.
+- [ ] Use senhas diferentes para Hostinger, banco de dados e painel.
+
+## 1. Banco de dados
+
+1. hPanel › **Bancos de dados MySQL** › criar banco e usuário.
+2. Anote nome do banco, usuário e senha (senha longa, gerada pela Hostinger).
+3. PHP: hPanel › **Configuração do PHP** › versão **8.1 ou mais nova**, com as extensões `pdo_mysql`, `gd`, `sodium`, `fileinfo` e `mbstring` ligadas.
+
+## 2. Onde cada pasta vai
+
+```
+/home/SEU_USUARIO/
+├── formiart-app/        ← a pasta app/ do projeto (FORA da public_html)
+└── public_html/         ← todo o resto: index.html, css/, js/, assets/, painel/, api/, uploads/, .htaccess, .well-known/
+```
+
+A pasta `app/` tem as senhas e o banco. **Ela fica fora da `public_html`**, onde ninguém consegue abrir pelo navegador. Se por algum motivo ela precisar ficar dentro, o `.htaccess` dela bloqueia o acesso, mas fora é o certo.
+
+Não envie para o servidor: `README.md`, `PUBLICAR-HOSTINGER.md`, `SEGURANCA.md`, `assets/preview/`, `.gitignore`.
+
+## 3. Configuração
+
+1. Acesse `https://SEU-DOMINIO/painel/instalar.php`. Sem `config.php`, ele mostra uma **chave** e um **token** novos.
+2. No Gerenciador de Arquivos, copie `formiart-app/config.exemplo.php` para `formiart-app/config.php` e preencha:
+   - dados do banco (passo 1)
+   - `chave_app` e `token_instalacao` (gerados agora)
+   - `pasta_site` → `'/home/SEU_USUARIO/public_html'`
+   - `email_alertas` → e-mail que recebe os alertas de segurança
+3. Permissão do `config.php`: **600** (ou 640).
+
+## 4. Instalar
+
+1. Recarregue `painel/instalar.php`, digite o token e crie as duas contas (dono da Formi Art e Ray).
+2. **Apague `public_html/painel/instalar.php`** depois (ele já se trava sozinho, mas não deixe no servidor).
+3. Entre no painel e ative a **verificação em duas etapas** nas duas contas (Minha conta).
+
+## 5. Proteção contra mudança de arquivos
+
+1. hPanel › **Tarefas Cron** › nova tarefa a cada hora:
+   ```
+   php /home/SEU_USUARIO/formiart-app/bin/verificar-integridade.php
+   ```
+   Se algum arquivo do site mudar sem você publicar, chega e-mail e o painel mostra o alerta.
+2. Sempre que **você** publicar uma versão nova do site, aprove os arquivos em **Painel › Segurança** (pede sua senha) ou rode `php formiart-app/bin/gerar-manifesto.php` pelo SSH.
+
+## 6. Conferir
+
+- [ ] `http://` redireciona para `https://`
+- [ ] `https://SEU-DOMINIO/app/` e `https://SEU-DOMINIO/README.md` dão **acesso negado**
+- [ ] `https://SEU-DOMINIO/uploads/obras/` dá **acesso negado** (sem lista de arquivos)
+- [ ] Teste os cabeçalhos em https://securityheaders.com (meta: nota **A**)
+- [ ] Envie um orçamento de teste pelo site e veja se aparece em **Painel › Pedidos**
+- [ ] Hostinger › **Backups**: confirme que estão ligados (diários)
+
+## Se perder o acesso
+
+- **Esqueceu a senha:** pelo SSH, `php formiart-app/bin/criar-admin.php usuario "Nome"` cria uma senha nova.
+- **Perdeu o celular do 2FA:** entre com um dos códigos de recuperação. Sem códigos, use o comando acima e depois desative/ative o 2FA de novo.

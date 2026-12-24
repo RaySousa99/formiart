@@ -6,15 +6,7 @@
   <title>Formi Art | Instalações especiais: rodapés, ripados, piso vinílico e boiseries</title>
   <meta name="description" content="Formi Art — instalações especiais em São Paulo: rodapés Santa Luzia e outras marcas, roda-teto, ripados, piso vinílico no piso, parede e teto, laminados e boiseries.">
   <meta name="theme-color" content="#161616">
-  <script>
-    document.documentElement.classList.add('js');
-    // Abertura com a logo só na primeira visita da sessão (e nunca para quem reduz movimento)
-    try {
-      if (sessionStorage.getItem('formi-abertura') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        document.documentElement.classList.add('sem-abertura');
-      }
-    } catch (e) {}
-  </script>
+  <script src="js/inicio.js"></script>
 
   <!-- Ícones -->
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
@@ -26,11 +18,10 @@
   <meta property="og:description" content="Rodapés, roda-teto, ripados, piso vinílico, laminados e boiseries.">
   <meta property="og:type" content="website">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
 
   <!-- Estilos: um arquivo por parte do site -->
+  <link rel="preload" href="assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/fontes.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/animacoes.css">
   <link rel="stylesheet" href="css/header.css">
@@ -96,13 +87,13 @@
 <section class="hero" id="inicio">
   <div class="container hero__grade">
     <div class="hero__texto">
-      <p class="hero__etiqueta entrada"><span class="ponto"></span>Instalações especiais em São Paulo</p>
+      <p class="hero__etiqueta entrada"><span class="ponto"></span><span data-texto="hero_etiqueta">Instalações especiais em São Paulo</span></p>
       <h1 class="hero__titulo entrada atraso-1">
         <span class="linha"><span>Cada rodapé,</span></span>
         <span class="linha"><span>cada ripa,</span></span>
         <span class="linha linha--laranja"><span>no lugar certo.</span></span>
       </h1>
-      <p class="hero__descricao entrada atraso-2">Rodapés, roda-teto, ripados, piso vinílico no piso, parede e teto, laminados e boiseries. Instalação feita sob medida, com acabamento que dá para ver de perto.</p>
+      <p class="hero__descricao entrada atraso-2" data-texto="hero_descricao">Rodapés, roda-teto, ripados, piso vinílico no piso, parede e teto, laminados e boiseries. Instalação feita sob medida, com acabamento que dá para ver de perto.</p>
       <div class="hero__botoes entrada atraso-3">
         <a href="#contato" class="btn btn--laranja btn--grande">Fazer orçamento</a>
         <a href="#galeria" class="btn btn--linha btn--grande">Ver obras</a>
@@ -207,7 +198,7 @@
   <div class="container">
     <div class="secao__topo revelar">
       <h2 class="titulo">Obras da Formi Art</h2>
-      <a href="https://www.instagram.com/formi_art/" target="_blank" rel="noopener" class="link-forte">Mais no Instagram @formi_art</a>
+      <a href="https://www.instagram.com/formi_art/" data-instagram target="_blank" rel="noopener" class="link-forte">Mais no Instagram <span data-instagram-texto>@formi_art</span></a>
     </div>
 
     <div class="filtros revelar" role="group" aria-label="Filtrar obras">
@@ -260,24 +251,28 @@
         <li><a href="#" data-whatsapp>
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8z"/></svg>
           <span><small>WhatsApp</small><strong data-campo="whatsappExibicao">(11) 97675-6998</strong></span></a></li>
-        <li><a href="https://www.instagram.com/formi_art/" target="_blank" rel="noopener">
+        <li><a href="https://www.instagram.com/formi_art/" data-instagram target="_blank" rel="noopener">
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>
-          <span><small>Instagram</small><strong>@formi_art</strong></span></a></li>
+          <span><small>Instagram</small><strong data-instagram-texto>@formi_art</strong></span></a></li>
         <li><span class="contato__canal-fixo">
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
-          <span><small>Atendimento</small><strong>São Paulo e [REGIÃO]</strong></span></span></li>
+          <span><small>Atendimento</small><strong data-texto="regiao">São Paulo e região</strong></span></span></li>
       </ul>
     </div>
 
     <form class="formulario revelar" id="form-orcamento" novalidate>
+      <!-- Campo-isca: invisível para pessoas; robôs preenchem e são ignorados -->
+      <div class="isca" aria-hidden="true">
+        <label>Seu site<input type="text" name="site" tabindex="-1" autocomplete="off"></label>
+      </div>
       <label class="campo">Seu nome
-        <input type="text" name="nome" autocomplete="name" placeholder="Como podemos te chamar?" required>
+        <input type="text" name="nome" autocomplete="name" placeholder="Como podemos te chamar?" required maxlength="80">
       </label>
       <label class="campo">WhatsApp
-        <input type="tel" name="telefone" autocomplete="tel" placeholder="(11) 90000-0000" required>
+        <input type="tel" name="telefone" autocomplete="tel" placeholder="(11) 90000-0000" required maxlength="20">
       </label>
       <label class="campo campo--inteiro">Bairro ou cidade
-        <input type="text" name="local" placeholder="Ex.: Tatuapé, São Paulo">
+        <input type="text" name="local" placeholder="Ex.: Tatuapé, São Paulo" maxlength="120">
       </label>
 
       <fieldset class="campo campo--inteiro escolha">
@@ -293,7 +288,7 @@
       </fieldset>
 
       <label class="campo campo--inteiro">Conte um pouco sobre o ambiente
-        <textarea name="mensagem" placeholder="Cômodos, metragem aproximada, prazo…"></textarea>
+        <textarea name="mensagem" placeholder="Cômodos, metragem aproximada, prazo…" maxlength="2000"></textarea>
       </label>
 
       <p class="formulario__erro" role="alert" hidden></p>
@@ -320,7 +315,7 @@
       <a href="#antes-depois">Antes e depois</a>
       <a href="#galeria">Obras</a>
       <a href="#perguntas">Dúvidas</a>
-      <a href="https://www.instagram.com/formi_art/" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://www.instagram.com/formi_art/" data-instagram target="_blank" rel="noopener">Instagram</a>
     </nav>
   </div>
   <div class="container footer__base">
@@ -343,5 +338,6 @@
 <script src="js/antes-depois.js"></script>
 <script src="js/animacoes.js"></script>
 <script src="js/contato.js"></script>
+<script src="js/conteudo.js"></script>
 </body>
 </html>
