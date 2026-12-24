@@ -1,0 +1,5 @@
+# ai.txt — Formi Art
+# Nenhum conteúdo deste site (textos, fotos, logo e código) pode ser usado
+# para treinar, ajustar ou alimentar modelos de inteligência artificial.
+User-Agent: *
+Disallow: /

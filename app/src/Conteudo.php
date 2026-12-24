@@ -86,6 +86,11 @@ final class Conteudo
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);
 
         $destino = rtrim((string) cfg('pasta_site'), '/') . '/conteudo.json';
+        // Pasta do site trancada (bin/trancar-arquivos.php): grava direto no conteudo.json, único arquivo liberado
+        if (!is_writable(dirname($destino))) {
+            if (file_put_contents($destino, $json, LOCK_EX) === false) throw new RuntimeException('Não foi possível publicar o conteúdo.');
+            return;
+        }
         $tmp = $destino . '.' . bin2hex(random_bytes(6)) . '.tmp';
         if (file_put_contents($tmp, $json, LOCK_EX) === false || !rename($tmp, $destino)) {
             @unlink($tmp);

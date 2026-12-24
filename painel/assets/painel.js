@@ -34,6 +34,7 @@
 
   // Evita clique duplo em "enviar" (fotos grandes demoram)
   document.querySelectorAll('form').forEach(function (form) {
+    if (form.hasAttribute('data-baixar')) return; // download: a página não muda, o botão continua ativo
     form.addEventListener('submit', function (e) {
       if (e.defaultPrevented) return;
       var b = form.querySelector('button[type="submit"]:not([name])');

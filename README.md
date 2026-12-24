@@ -51,11 +51,14 @@ formiart/
 ├── .htaccess             ← HTTPS, cabeçalhos de segurança, CSP e bloqueios
 ├── app/                  ← núcleo PRIVADO do painel (vai FORA da public_html)
 │   ├── bootstrap.php, config.exemplo.php
-│   ├── src/              ← Banco, Seguranca, Autenticacao, Totp, Imagens, Conteudo, Integridade, Registro
+│   ├── src/              ← Banco, Seguranca, Humano (robôs e IAs), Autenticacao, Totp, Imagens, Conteudo, Integridade, Registro
 │   ├── sql/              ← tabelas (MySQL e SQLite para testes)
-│   └── bin/              ← comandos: criar-admin, gerar-manifesto, verificar-integridade
+│   └── bin/              ← comandos: criar-admin, gerar-manifesto, verificar-integridade, trancar-arquivos
 ├── painel/               ← telas do painel (login, resumo, pedidos, obras, perguntas, textos, segurança, conta)
-├── api/orcamento.php     ← recebe o formulário do site
+├── api/orcamento.php     ← recebe o formulário do site (só pessoas)
+├── api/desafio.php       ← entrega a prova humana do formulário
+├── robots.txt, ai.txt    ← proíbem robôs de IA (também bloqueados no .htaccess)
+├── .user.ini             ← PHP endurecido (erros escondidos, limites de envio)
 ├── uploads/obras/        ← fotos enviadas pelo painel (só .webp, nada executa)
 ├── css/
 │   ├── fontes.css        ← fontes servidas pelo próprio site
@@ -75,6 +78,7 @@ formiart/
 ├── js/
 │   ├── inicio.js         ← roda antes da página aparecer
 │   ├── conteudo.js       ← lê o conteudo.json publicado pelo painel
+│   ├── humano.js         ← prova humana (barra robôs e IAs nos formulários)
 │   ├── config.js         ← WhatsApp e mensagem padrão
 │   ├── dados.js          ← obras da galeria e perguntas (o painel vai editar isto)
 │   ├── menu.js           ← menu do celular/tablet

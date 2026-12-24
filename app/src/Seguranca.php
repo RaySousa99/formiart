@@ -49,7 +49,7 @@ final class Seguranca
 
     public static function campoCsrf(): string
     {
-        return '<input type="hidden" name="csrf" value="' . self::e(self::tokenCsrf()) . '">';
+        return '<input type="hidden" name="csrf" value="' . self::e(self::tokenCsrf()) . '">' . Humano::campos(14);
     }
 
     /** Bloqueia qualquer POST sem token válido ou vindo de outro site. */
@@ -70,6 +70,8 @@ final class Seguranca
             http_response_code(403);
             exit('Sessão do formulário expirou. Volte e tente de novo.');
         }
+        // Só pessoas: prova de trabalho + sinais do navegador
+        Humano::exigir(14);
     }
 
     /** O pedido veio deste mesmo site? (cabeçalho Origin ou Referer) */

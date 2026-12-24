@@ -35,6 +35,9 @@ return [
     'sessao_minutos_parado' => 30,
     'sessao_horas_max'      => 8,
 
+    // Barra robôs de IA, programas de automação e navegadores controlados por programa
+    'bloquear_automacao' => true,
+
     // E-mail que recebe alertas de segurança (opcional; deixe '' para não enviar)
     'email_alertas' => '',
 ];

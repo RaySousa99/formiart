@@ -20,6 +20,15 @@ header('X-Robots-Tag: noindex');
 header('Referrer-Policy: same-origin');
 header('X-Content-Type-Options: nosniff');
 
+// Robôs de IA e programas de automação não chegam nem ao passo 1
+if ($app) {
+    require_once $app . '/src/Humano.php';
+    if (Humano::eRobo((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''))) {
+        http_response_code(403);
+        exit('Acesso negado.');
+    }
+}
+
 if ($app && is_file($app . '/dados/instalado.lock')) {
     http_response_code(404);
     exit('Não encontrado.');
@@ -44,6 +53,7 @@ function moldura(int $passo, callable $conteudo): void
   <title>Instalação · Painel Formi Art</title>
   <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/painel.css">
+  <script src="../js/humano.js" defer></script>
   <script src="assets/instalar.js" defer></script>
 </head>
 <body class="instalacao">
@@ -135,6 +145,8 @@ if (!$app || !is_file($app . '/config.php')) {
 
 // ---------------- Passos 2 e 3 ----------------
 require $app . '/bootstrap.php';
+Humano::bloquearRobos();
+if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD', 'POST'], true)) { http_response_code(405); exit('Método não permitido.'); }
 Seguranca::cabecalhosPainel();
 Autenticacao::iniciarSessao();
 
@@ -143,15 +155,16 @@ $feito = false;
 $antigo = ['nome1' => '', 'usuario1' => '', 'nome2' => '', 'usuario2' => ''];
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
-    Seguranca::exigirPostSeguro();
-    foreach ($antigo as $k => $_) $antigo[$k] = Seguranca::texto($_POST[$k] ?? '', 80);
-    $chaveLimite = 'instalar:' . Seguranca::ip();
+    // Tabelas primeiro: a prova humana usa a tabela de tentativas
     try {
         Banco::instalarEsquema();
     } catch (Throwable $e) {
         error_log('Instalação: ' . $e->getMessage());
         $erros[] = 'Não foi possível conectar ou criar as tabelas. Confira os dados do banco no config.php.';
     }
+    if (!$erros) Seguranca::exigirPostSeguro();
+    foreach ($antigo as $k => $_) $antigo[$k] = Seguranca::texto($_POST[$k] ?? '', 80);
+    $chaveLimite = 'instalar:' . Seguranca::ip();
     if (!$erros && Seguranca::contarTentativas($chaveLimite, 30) >= 5) $erros[] = 'Muitas tentativas. Espere 30 minutos.';
     if (!$erros && !hash_equals((string) cfg('token_instalacao'), (string) ($_POST['token'] ?? ''))) {
         Seguranca::registrarTentativa($chaveLimite);

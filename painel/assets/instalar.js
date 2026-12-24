@@ -68,7 +68,8 @@
 
   // Evita clique duplo no "Instalar"
   var form = document.querySelector('.instalacao form');
-  if (form) form.addEventListener('submit', function () {
+  if (form) form.addEventListener('submit', function (e) {
+    if (e.defaultPrevented) return;
     var b = form.querySelector('button[type="submit"]');
     setTimeout(function () { b.disabled = true; b.textContent = 'Instalando…'; }, 0);
   });

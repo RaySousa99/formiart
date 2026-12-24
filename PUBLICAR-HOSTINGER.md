@@ -49,13 +49,28 @@ Não envie para o servidor: `README.md`, `PUBLICAR-HOSTINGER.md`, `SEGURANCA.md`
    php /home/SEU_USUARIO/formiart-app/bin/verificar-integridade.php
    ```
    Se algum arquivo do site mudar sem você publicar, chega e-mail e o painel mostra o alerta.
-2. Sempre que **você** publicar uma versão nova do site, aprove os arquivos em **Painel › Segurança** (pede sua senha) ou rode `php formiart-app/bin/gerar-manifesto.php` pelo SSH.
+2. **Tranque os arquivos** (ninguém edita, troca nem apaga, nem por uma falha no site). No Terminal SSH:
+   ```
+   php ~/formiart-app/bin/trancar-arquivos.php
+   ```
+   Continuam liberados só `conteudo.json` e `uploads/obras/`, que o painel usa.
+3. Para **você** atualizar o site: destranque, envie os arquivos, tranque de novo e aprove os arquivos em **Painel › Segurança** (pede sua senha):
+   ```
+   php ~/formiart-app/bin/trancar-arquivos.php --destrancar
+   # ...envie os arquivos novos...
+   php ~/formiart-app/bin/trancar-arquivos.php
+   ```
+4. hPanel › **Avançado › Configuração do PHP**: em *disable_functions* coloque `exec,shell_exec,system,passthru,proc_open,popen,pcntl_exec` (o painel não usa nenhuma delas).
 
 ## 6. Conferir
 
 - [ ] `http://` redireciona para `https://`
 - [ ] `https://SEU-DOMINIO/app/` e `https://SEU-DOMINIO/README.md` dão **acesso negado**
 - [ ] `https://SEU-DOMINIO/uploads/obras/` dá **acesso negado** (sem lista de arquivos)
+- [ ] `https://SEU-DOMINIO/assets/fonts/LICENCA.txt` e `https://SEU-DOMINIO/.user.ini` dão **acesso negado** (lista branca funcionando)
+- [ ] `https://SEU-DOMINIO/robots.txt` abre e lista os robôs de IA
+- [ ] Robô de IA barrado: em https://reqbin.com ou no terminal, `curl -A "GPTBot" https://SEU-DOMINIO/` → **403**
+- [ ] Ninguém apaga pela internet: `curl -X DELETE https://SEU-DOMINIO/index.html` → **405**
 - [ ] Teste os cabeçalhos em https://securityheaders.com (meta: nota **A**)
 - [ ] Envie um orçamento de teste pelo site e veja se aparece em **Painel › Pedidos**
 - [ ] Hostinger › **Backups**: confirme que estão ligados (diários)

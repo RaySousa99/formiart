@@ -1,8 +1,9 @@
 # =========================================================
 #  SEGURANÇA DO SITE (Apache / LiteSpeed da Hostinger)
+#  Regra geral: tudo é proibido, menos o que o site usa.
 # =========================================================
 
-Options -Indexes -MultiViews
+Options -Indexes -MultiViews -ExecCGI
 ServerSignature Off
 DirectoryIndex index.html index.php
 
@@ -14,28 +15,59 @@ DirectoryIndex index.html index.php
   RewriteCond %{HTTP:X-Forwarded-Proto} !https
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-  # 2) Pastas e arquivos que nunca podem ser abertos pelo navegador
-  RewriteRule (^|/)\.(?!well-known/) - [F,L]
-  RewriteRule ^app(/|$) - [F,L]
-  RewriteRule ^painel/_ - [F,L]
-  RewriteRule ^painel/assets/.*\.php$ - [F,L]
-
-  # 3) Bloqueia tentativas comuns de ataque na URL
-  RewriteCond %{QUERY_STRING} (<|%3C).*script.*(>|%3E) [NC,OR]
-  RewriteCond %{QUERY_STRING} (\.\./|\.\.%2f|%2e%2e) [NC,OR]
-  RewriteCond %{QUERY_STRING} (union.*select|concat\(|base64_|/etc/passwd) [NC]
-  RewriteRule ^ - [F,L]
-
-  # 4) Nenhum PHP fora do painel e da API
-  RewriteCond %{REQUEST_URI} \.(php|phtml|phar|php\d)$ [NC]
+  # 2) Pela internet ninguém edita nem apaga arquivos:
+  #    só leitura (GET/HEAD) e envio de formulário (POST)
+  RewriteCond %{REQUEST_METHOD} !^(GET|HEAD|POST)$
+  RewriteRule ^ - [R=405,L]
+  #    e POST só no painel e no formulário de orçamento
+  RewriteCond %{REQUEST_METHOD} =POST
   RewriteCond %{REQUEST_URI} !^/painel/[a-z0-9\-]+\.php$ [NC]
   RewriteCond %{REQUEST_URI} !^/api/orcamento\.php$ [NC]
+  RewriteRule ^ - [R=405,L]
+
+  # 3) Robôs de IA (treino, busca e agentes) não acessam nada
+  RewriteCond %{HTTP_USER_AGENT} (GPTBot|ChatGPT-User|ChatGPT-Agent|OAI-SearchBot|ClaudeBot|Claude-User|Claude-SearchBot|Claude-Web|anthropic-ai|CCBot|Google-Extended|GoogleOther|Google-CloudVertexBot|PerplexityBot|Perplexity-User|Bytespider|Amazonbot|Applebot-Extended|meta-externalagent|meta-externalfetcher|FacebookBot|Diffbot|cohere-ai|YouBot|Omgili|ImagesiftBot|Timpibot|DuckAssistBot|MistralAI-User|PanguBot|AI2Bot|img2dataset|Webzio-Extended|iaskspider|Brightbot|DeepSeekBot|GrokBot|xAI-Bot|TikTokSpider|FriendlyCrawler|Kangaroo\ Bot|PetalBot|Crawl4AI|FirecrawlAgent|Jina|Scrapy) [NC]
+  RewriteRule ^ - [F,L]
+
+  # 4) Painel, instalação e API: só navegadores de verdade (sem programas de automação)
+  RewriteCond %{REQUEST_URI} ^/(painel|api)/ [NC]
+  RewriteCond %{HTTP_USER_AGENT} ^$ [OR]
+  RewriteCond %{HTTP_USER_AGENT} (HeadlessChrome|PhantomJS|Selenium|WebDriver|Puppeteer|Playwright|Cypress|python|curl|wget|httpie|Go-http-client|okhttp|axios|node-fetch|undici|aiohttp|httpx|libwww|Java/|Ruby|Postman|Insomnia|bot|crawler|spider|scraper|headless) [NC]
+  RewriteRule ^ - [F,L]
+
+  # 5) Pastas que nunca podem ser abertas
+  RewriteRule (^|/)\.(?!well-known/(security\.txt|tdmrep\.json)$) - [F,L]
+  RewriteRule ^app(/|$) - [F,L]
+  RewriteRule ^painel/_ - [F,L]
+
+  # 6) Tentativas comuns de ataque na URL
+  RewriteCond %{QUERY_STRING} (<|%3C).*script.*(>|%3E) [NC,OR]
+  RewriteCond %{QUERY_STRING} (\.\./|\.\.%2f|%2e%2e) [NC,OR]
+  RewriteCond %{QUERY_STRING} (union.*select|concat\(|base64_|/etc/passwd|php://|expect://) [NC]
+  RewriteRule ^ - [F,L]
+
+  # 7) LISTA BRANCA: só estes arquivos podem ser abertos. Qualquer outro
+  #    (config, banco, backup, README, licenças, scripts...) → Acesso negado
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteCond %{REQUEST_URI} !\.(html|css|js|woff2|webp|png|jpe?g|svg|ico|webmanifest)$ [NC]
+  RewriteCond %{REQUEST_URI} !^/(conteudo\.json|robots\.txt|ai\.txt|\.well-known/(security\.txt|tdmrep\.json))$ [NC]
+  RewriteCond %{REQUEST_URI} !^/painel/[a-z0-9\-]+\.php$ [NC]
+  RewriteCond %{REQUEST_URI} !^/api/(orcamento|desafio)\.php$ [NC]
+  RewriteRule ^ - [F,L]
+
+  # 8) Nenhum PHP fora dos arquivos do painel e da API (mesmo que não exista)
+  RewriteCond %{REQUEST_URI} \.(php|phtml|phar|php\d|pht|inc)$ [NC]
+  RewriteCond %{REQUEST_URI} !^/painel/[a-z0-9\-]+\.php$ [NC]
+  RewriteCond %{REQUEST_URI} !^/api/(orcamento|desafio)\.php$ [NC]
   RewriteRule ^ - [F,L]
 </IfModule>
 
-# Arquivos de configuração, backup e documentação
-<FilesMatch "(?i)\.(md|sql|sqlite|db|log|lock|bak|old|orig|swp|tmp|dist|ini|sh|yml|yaml|env|git.*)$|config\.exemplo\.php$|composer\.(json|lock)$|package(-lock)?\.json$">
+# Segunda barreira (vale mesmo se o mod_rewrite falhar)
+<FilesMatch "(?i)\.(md|sql|sqlite|db|log|lock|bak|old|orig|swp|tmp|dist|ini|sh|yml|yaml|env|txt|git.*)$|config.*\.php$|composer\.(json|lock)$|package(-lock)?\.json$">
   Require all denied
+</FilesMatch>
+<FilesMatch "^(robots|ai|security)\.txt$">
+  Require all granted
 </FilesMatch>
 
 <IfModule mod_headers.c>
@@ -43,17 +75,19 @@ DirectoryIndex index.html index.php
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "DENY"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
-  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=(), browsing-topics=()"
   Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Cross-Origin-Resource-Policy "same-origin"
   Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
   # Só roda código e carrega arquivos do próprio site (bloqueia scripts injetados)
   Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
+  # Pede às IAs que não usem o conteúdo para treino (padrões noai e TDMRep)
+  Header always set X-Robots-Tag "noai, noimageai"
+  Header always set tdm-reservation "1"
 
-  # Conteúdo publicado pelo painel: sempre o mais novo
   <FilesMatch "^conteudo\.json$">
     Header set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
-  # Fontes, ícones e fotos: cache longo
   <FilesMatch "\.(woff2|webp|png|svg|ico)$">
     Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
@@ -62,9 +96,11 @@ DirectoryIndex index.html index.php
 <IfModule mod_mime.c>
   AddType font/woff2 .woff2
   AddType application/manifest+json .webmanifest
+  AddType application/json .json
   AddType image/webp .webp
   AddDefaultCharset UTF-8
 </IfModule>
 
 ErrorDocument 403 "Acesso negado."
 ErrorDocument 404 "Página não encontrada."
+ErrorDocument 405 "Método não permitido."

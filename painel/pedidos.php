@@ -58,7 +58,7 @@ topo('Pedidos', $u, 'pedidos');
 ?>
 <header class="cabeca">
   <h1>Pedidos de orçamento</h1>
-  <form method="post"><?= Seguranca::campoCsrf() ?><input type="hidden" name="acao" value="exportar"><button class="botao botao--linha" type="submit">Exportar planilha</button></form>
+  <form method="post" data-baixar><?= Seguranca::campoCsrf() ?><input type="hidden" name="acao" value="exportar"><button class="botao botao--linha" type="submit">Exportar planilha</button></form>
 </header>
 
 <nav class="abas" aria-label="Filtrar">

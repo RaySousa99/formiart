@@ -11,6 +11,7 @@ header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');
 header("Content-Security-Policy: default-src 'none'; frame-ancestors 'none'");
+header('X-Robots-Tag: noindex, nofollow, noai, noimageai');
 
 function responder(int $codigo, array $dados): never
 {
@@ -27,6 +28,7 @@ function responder(int $codigo, array $dados): never
 })();
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') responder(405, ['ok' => false, 'erro' => 'metodo']);
+Humano::bloquearRobos();
 if (!Seguranca::origemConfiavel()) responder(403, ['ok' => false, 'erro' => 'origem']);
 if (!str_starts_with(strtolower($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json')) responder(415, ['ok' => false, 'erro' => 'formato']);
 
@@ -42,6 +44,12 @@ $ipHash = Seguranca::hashIp($ip);
 if (!empty($d['site']) || (int) ($d['tempo'] ?? 0) < 2500) {
     Registro::acao('spam_bloqueado', 'Formulário de orçamento (robô)', null);
     responder(200, ['ok' => true]);
+}
+
+// Prova humana (cálculo + sinais do navegador)
+if ($motivo = Humano::verificar($d['prova_desafio'] ?? null, $d['prova_nonce'] ?? null, $d['prova_sinais'] ?? null, 16)) {
+    Registro::acao('robo_bloqueado', 'Orçamento recusado: ' . $motivo, null);
+    responder(403, ['ok' => false, 'erro' => 'humano']);
 }
 
 // Limite por IP: 5 pedidos por hora, 15 por dia

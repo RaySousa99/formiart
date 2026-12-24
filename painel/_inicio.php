@@ -16,6 +16,13 @@ declare(strict_types=1);
     exit('Painel ainda não instalado.');
 })();
 
+Humano::bloquearRobos();
+// Pela internet só se lê (GET) e envia formulário (POST). PUT, DELETE etc. nunca.
+if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD', 'POST'], true)) {
+    http_response_code(405);
+    header('Allow: GET, POST');
+    exit('Método não permitido.');
+}
 Seguranca::cabecalhosPainel();
 Autenticacao::iniciarSessao();
 

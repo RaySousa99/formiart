@@ -7,16 +7,29 @@
 | Código injetado (XSS) | CSP `script-src 'self'` sem nenhum script embutido; textos entram só com `textContent`; caminhos de foto conferidos por padrão |
 | Site dentro de outro site (clickjacking) | `X-Frame-Options: DENY` e `frame-ancestors 'none'` |
 | Conexão interceptada | HTTPS obrigatório + HSTS (1 ano) |
-| Arquivos sensíveis expostos | `.htaccess` bloqueia `app/`, arquivos ocultos, `.md`, `.sql`, `.log`, backups e qualquer `.php` fora do painel/API |
+| Arquivos sensíveis expostos | **Lista branca** no `.htaccess`: só abrem páginas, estilos, scripts, fontes, imagens, `conteudo.json` e os PHP do painel/API. Qualquer outro arquivo (config, banco, backup, README, licenças) dá "Acesso negado"; `app/` fica fora da pasta pública |
+| Editar ou apagar arquivos pela internet | Só GET, HEAD e POST são aceitos (PUT, DELETE, PATCH, WebDAV → 405, no `.htaccess` e no PHP); POST só no painel e no formulário |
+| Editar ou apagar arquivos no servidor | `bin/trancar-arquivos.php` deixa tudo somente leitura (444/555), menos `conteudo.json` e `uploads/obras/`. Mesmo achando uma falha, o servidor recusa gravar, trocar ou apagar |
 | Ataques comuns na URL | Bloqueio de `../`, `<script>`, `union select` e afins |
 | Envio de arquivo malicioso | Pasta `uploads/` só serve `.webp` com nome aleatório; nenhum script executa ali |
 | Rastreamento de visitantes | Fontes servidas pelo próprio site (sem Google Fonts) |
 | Mudança dos arquivos do site | Manifesto assinado com a impressão digital de cada arquivo + verificação por hora com alerta por e-mail |
 
+## Robôs e IAs
+
+| O quê | Como |
+|---|---|
+| Robôs de IA (GPTBot, ClaudeBot, PerplexityBot, CCBot, Bytespider, Google-Extended, Meta, Apple, Amazon, DeepSeek e outros) | Bloqueados no `.htaccess` (403 em tudo) e no PHP; listados também no `robots.txt` e no `ai.txt` |
+| Uso do conteúdo para treinar IA | `noai, noimageai` e `tdm-reservation` (cabeçalho, meta tag e `.well-known/tdmrep.json`) |
+| Programas de automação (curl, Python, Selenium, Puppeteer, Playwright, navegador sem tela) | Barrados no painel, na instalação e na API |
+| Agente que se disfarça de navegador | Toda ação (instalar, entrar, salvar, excluir, pedir orçamento) exige **prova humana**: um cálculo que o navegador resolve em menos de 1 segundo, assinado, válido por 10 min e de uso único, mais sinais do navegador (sem `navigator.webdriver`, com clique ou tecla de verdade, sem pressa robótica). Recusas ficam no registro como `robo_bloqueado` |
+
+**Limite honesto:** nenhum site do mundo consegue identificar com 100% de certeza uma IA usando o navegador normal de uma pessoa. Contra isso valem a senha forte e a verificação em duas etapas: sem o celular do dono, nenhuma IA entra no painel.
+
 ## Formulário de orçamento (`api/orcamento.php`)
 
 - Só aceita POST em JSON vindo do próprio site, até 8 KB
-- Campo-isca invisível e tempo mínimo de preenchimento contra robôs
+- Campo-isca invisível, tempo mínimo de preenchimento e prova humana (desafio de `api/desafio.php`) contra robôs
 - Limite de 5 pedidos por hora e 15 por dia por visitante
 - Cada campo validado e limitado; serviços só da lista oficial
 - IP guardado só como código (hash), nunca o IP real (LGPD)
@@ -40,4 +53,4 @@
 
 ## Testado antes de entregar
 
-Instalação, login, bloqueio por tentativas, CSRF, origem falsa, injeção de SQL, 2FA (código errado, reuso, recuperação), cookie roubado, troca de senha derrubando sessões, upload de PHP disfarçado, foto com código escondido, XSS em títulos e pedidos, validação de contatos, API (método, origem, tamanho, robôs, limite por IP), exportação CSV e detecção de arquivos alterados e de manifesto adulterado.
+Instalação, login, bloqueio por tentativas, CSRF, origem falsa, injeção de SQL, 2FA (código errado, reuso, recuperação), cookie roubado, troca de senha derrubando sessões, upload de PHP disfarçado, foto com código escondido, XSS em títulos e pedidos, validação de contatos, API (método, origem, tamanho, robôs, limite por IP), exportação CSV e detecção de arquivos alterados e de manifesto adulterado. Depois: robôs de IA e automação barrados (instalação, painel, API), navegador controlado por programa recusado, prova adulterada / reutilizada / errada / sem clique recusada, PUT e DELETE recusados, arquivos trancados recusando edição, criação e exclusão.

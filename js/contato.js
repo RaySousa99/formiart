@@ -49,17 +49,25 @@
     if (campo) { campo.setAttribute('aria-invalid', 'true'); campo.focus(); }
   }
 
-  // Salva no painel. Não espera a resposta para não atrasar o WhatsApp.
+  // Começa a prova humana quando a pessoa interage com o formulário (fica pronta antes do envio)
+  var humano = window.FormiHumano;
+  form.addEventListener('focusin', function (e) { if (e.isTrusted && humano) humano.preparar().catch(function () {}); });
+
+  // Salva no painel. Não segura o WhatsApp: a mensagem abre na hora e o pedido segue em segundo plano.
   function salvarNoPainel(dados) {
-    try {
-      fetch('api/orcamento.php', {
+    if (!humano || !window.fetch) return;
+    humano.usar().then(function (prova) {
+      dados.prova_desafio = prova.prova_desafio;
+      dados.prova_nonce = prova.prova_nonce;
+      dados.prova_sinais = humano.sinais();
+      return fetch('api/orcamento.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(dados),
         keepalive: true,
         credentials: 'omit'
-      }).catch(function () {});
-    } catch (e) {}
+      });
+    }).catch(function () {});
   }
 
   form.addEventListener('submit', function (e) {
@@ -87,11 +95,11 @@
     url = linkWhatsApp(linhas.join('\n'));
     if (!url) return falhar('O WhatsApp da empresa não está configurado.');
 
+    window.open(url, '_blank', 'noopener');
     salvarNoPainel({
       nome: nome, telefone: tel, local: local, mensagem: mensagem, servicos: servicos,
       site: form.site ? form.site.value : '',
       tempo: Date.now() - abertoEm
     });
-    window.open(url, '_blank', 'noopener');
   });
 })();

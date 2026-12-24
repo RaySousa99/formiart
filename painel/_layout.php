@@ -25,6 +25,7 @@ function topo(string $titulo, ?array $usuario, string $ativo = ''): void
   <title><?= e($titulo) ?> · Painel Formi Art</title>
   <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/painel.css">
+  <script src="../js/humano.js" defer></script>
 <?php if ($ativo === 'conta'): ?>
   <script src="assets/vendor/qrcode.js" defer></script>
 <?php endif; ?>
