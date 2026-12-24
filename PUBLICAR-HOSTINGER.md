@@ -30,6 +30,8 @@ Não envie para o servidor: `README.md`, `PUBLICAR-HOSTINGER.md`, `SEGURANCA.md`
 
 ## 3. Configuração
 
+**Antes de tudo, ligue o SSL (cadeado):** hPanel › Segurança › SSL › instale o certificado grátis do domínio e ative **Forçar HTTPS**. O site já força HTTPS sozinho em várias camadas: o `.htaccess` redireciona `http://` para `https://` (301), envia o cabeçalho HSTS (o navegador passa a usar só HTTPS por 2 anos) e a CSP traz `upgrade-insecure-requests`; o painel em PHP também redireciona; e, se o site for aberto num servidor sem `.htaccess` (GitHub Pages, por exemplo), o `js/inicio.js` faz o redirecionamento. Sem certificado instalado, o redirecionamento leva a um erro de segurança, então instale o SSL primeiro.
+
 1. Acesse `https://SEU-DOMINIO/painel/instalar.php`. Sem `config.php`, ele mostra uma **chave** e um **token** novos.
 2. No Gerenciador de Arquivos, copie `formiart-app/config.exemplo.php` para `formiart-app/config.php` e preencha:
    - dados do banco (passo 1)

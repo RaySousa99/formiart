@@ -28,17 +28,30 @@ final class Conteudo
 
     /** Fotos que já vêm no site (assets/img). O painel pode importar para gerenciar. [arquivo, título, categoria, etiqueta, destaque] */
     public const FOTOS_SITE = [
-        ['obra-boiserie-quarto.webp', 'Boiserie com iluminação no quarto', 'boiserie', 'Boiserie', 1],
+        ['obra-boiserie-home-office.webp', 'Boiserie no home office', 'boiserie', 'Boiserie', 1],
+        ['obra-vinilico-espinha-sala.webp', 'Piso vinílico espinha de peixe', 'vinilico', 'Piso vinílico', 0],
+        ['obra-rodape-pilar-curvo.webp', 'Rodapé acompanhando pilar curvo', 'rodape', 'Rodapé', 0],
+        ['obra-rodape-curvo.webp', 'Rodapé em parede curva', 'rodape', 'Rodapé', 0],
+        ['obra-ripado-santa-luzia.webp', 'Ripado com prateleiras no estande Santa Luzia', 'ripado', 'Ripado', 1],
+        ['obra-vinilico-espinha-claro.webp', 'Espinha de peixe em tom claro', 'vinilico', 'Piso vinílico', 0],
+        ['obra-boiserie-parede-inteira.webp', 'Boiserie em parede inteira', 'boiserie', 'Boiserie', 1],
+        ['obra-rodape-canto-arredondado.webp', 'Rodapé com canto arredondado', 'rodape', 'Rodapé', 0],
+        ['obra-vinilico-instalacao.webp', 'Instalação de vinílico espinha de peixe', 'vinilico', 'Em andamento', 1],
+        ['obra-rodape-alto.webp', 'Rodapé alto com acabamento perfeito', 'rodape', 'Rodapé', 0],
+        ['obra-boiserie-ornamentos.webp', 'Boiserie com ornamentos e roda-teto', 'boiserie', 'Boiserie', 1],
+        ['obra-estande-santa-luzia.webp', 'Estande Santa Luzia em feira', 'ripado', 'Estande', 0],
+        ['obra-rodape-papel-de-parede.webp', 'Rodapé com papel de parede', 'rodape', 'Rodapé', 1],
+        ['obra-vinilico-corredor.webp', 'Corredor em espinha de peixe', 'vinilico', 'Piso vinílico', 1],
+        ['obra-boiserie-sala-reuniao.webp', 'Boiserie em sala comercial', 'boiserie', 'Boiserie', 0],
+        ['obra-rodape-escada-madeira.webp', 'Rodapé na escada com degraus de madeira', 'rodape', 'Rodapé', 0],
+        ['obra-ripado-hall-santa-luzia.webp', 'Ripado e espelho no estande Santa Luzia', 'ripado', 'Ripado', 1],
+        ['obra-boiserie-quarto.webp', 'Boiserie com iluminação no quarto', 'boiserie', 'Boiserie', 0],
+        ['obra-estande-santa-luzia-2.webp', 'Ambiente do estande Santa Luzia', 'ripado', 'Estande', 0],
+        ['obra-boiserie-hall.webp', 'Boiserie no hall', 'boiserie', 'Boiserie', 1],
         ['obra-rodape-escada.webp', 'Rodapé recortado na escada', 'rodape', 'Rodapé', 0],
-        ['obra-boiserie-escritorio.webp', 'Painel de boiserie no escritório', 'boiserie', 'Boiserie', 0],
         ['obra-vinilico-5.webp', 'Espinha de peixe no quarto', 'vinilico', 'Piso vinílico', 0],
-        ['obra-boiserie-corredor.webp', 'Boiserie no corredor', 'boiserie', 'Boiserie', 1],
-        ['obra-vinilico-1.webp', 'Corredor em espinha de peixe', 'vinilico', 'Piso vinílico', 0],
-        ['obra-vinilico-2.webp', 'Piso vinílico na sala', 'vinilico', 'Piso vinílico', 0],
-        ['obra-vinilico-7.webp', 'Quarto com vista, espinha de peixe', 'vinilico', 'Piso vinílico', 0],
-        ['obra-vinilico-8.webp', 'Paginação contínua entre os ambientes', 'vinilico', 'Piso vinílico', 0],
-        ['obra-vinilico-6.webp', 'Encontro do piso com o corredor', 'vinilico', 'Piso vinílico', 0],
     ];
+
 
     /** Perguntas que o site mostra antes de o painel ter as suas (iguais a js/dados.js). */
     public const PERGUNTAS_SITE = [
