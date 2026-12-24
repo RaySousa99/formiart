@@ -99,6 +99,11 @@ DirectoryIndex index.html index.php
   <FilesMatch "\.html$">
     Header append Vary "Accept"
   </FilesMatch>
+  # Versões em Markdown: não entram no Google (a página .html é a oficial)
+  <FilesMatch "\.md$">
+    Header always set X-Robots-Tag "noindex, noai, noimageai"
+    Header always set Vary "Accept"
+  </FilesMatch>
   <FilesMatch "^index\.html$">
     Header set Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", </markdown/index.md>; rel=\"alternate\"; type=\"text/markdown\""
   </FilesMatch>
