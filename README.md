@@ -5,6 +5,25 @@ Instagram: [@formi_art](https://www.instagram.com/formi_art/)
 
 Desenvolvido por [Ray Sousa](https://raysousa.com.br/).
 
+**Ver o site:** https://raysousa99.github.io/formiart/
+
+![Landing page da Formi Art no computador e no celular](assets/preview/capa.webp)
+
+| Serviços e antes/depois | No celular |
+|---|---|
+| ![Grade de serviços e comparador de antes e depois](assets/preview/secoes.webp) | ![Menu e serviços no celular](assets/preview/mobile.webp) |
+
+![Logo animada, versões da logo e ícones do site](assets/preview/logo.webp)
+
+## Destaques
+
+- Visual claro com o laranja da marca, régua animada e serviços em grade de tamanhos variados
+- Logo animada em SVG (selo e horizontal) com abertura na primeira visita e ícones para aba, iPhone e Android
+- Comparador de antes e depois que funciona com mouse, dedo e teclado
+- Galeria com filtros e perguntas frequentes vindos de `js/dados.js` (prontos para o painel de controle)
+- Formulário de orçamento que abre o WhatsApp com a mensagem pronta
+- Responsivo, acessível pelo teclado e respeita "reduzir movimento"
+
 ## Como abrir
 
 Site estático: HTML, CSS e JavaScript puros. Abra `index.html` ou use o **Live Server** no VS Code.
@@ -40,6 +59,7 @@ formiart/
 ├── site.webmanifest      ← nome e ícones quando salvam o site na tela do celular
 └── assets/
     ├── img/              ← fotos
+    ├── preview/          ← imagens de apresentação deste README
     ├── logo/
     │   ├── selo-animado.svg        ← selo redondo animado (abertura e topo)
     │   ├── selo.svg                ← selo parado (para impressão, posts)
