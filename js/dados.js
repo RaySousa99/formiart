@@ -27,23 +27,20 @@ window.FORMI_DADOS = {
     { titulo: 'Boiserie em sala comercial', categoria: 'boiserie', rotulo: 'Boiserie', foto: 'assets/img/obra-boiserie-sala-reuniao.webp' },
     { titulo: 'Rodapé na escada com degraus de madeira', categoria: 'rodape', rotulo: 'Rodapé', foto: 'assets/img/obra-rodape-escada-madeira.webp' },
     { titulo: 'Ripado e espelho no estande Santa Luzia', categoria: 'ripado', rotulo: 'Ripado', foto: 'assets/img/obra-ripado-hall-santa-luzia.webp', alta: true },
-    { titulo: 'Boiserie com iluminação no quarto', categoria: 'boiserie', rotulo: 'Boiserie', foto: 'assets/img/obra-boiserie-quarto.webp' },
     { titulo: 'Ambiente do estande Santa Luzia', categoria: 'ripado', rotulo: 'Estande', foto: 'assets/img/obra-estande-santa-luzia-2.webp' },
     { titulo: 'Boiserie no hall', categoria: 'boiserie', rotulo: 'Boiserie', foto: 'assets/img/obra-boiserie-hall.webp', alta: true },
-    { titulo: 'Rodapé recortado na escada', categoria: 'rodape', rotulo: 'Rodapé', foto: 'assets/img/obra-rodape-escada.webp' },
-    { titulo: 'Espinha de peixe no quarto', categoria: 'vinilico', rotulo: 'Piso vinílico', foto: 'assets/img/obra-vinilico-5.webp' }
   ],
 
 
 
-  // As respostas entre [ ] precisam ser confirmadas com a Formi Art antes de publicar.
   perguntas: [
-    { pergunta: 'Vocês fornecem o material ou só a instalação?', resposta: '[RESPOSTA DA FORMI ART]' },
-    { pergunta: 'Trabalham com quais marcas de rodapé?', resposta: 'Trabalhamos com rodapés da Santa Luzia e de outras marcas. [CONFIRMAR OUTRAS MARCAS]' },
-    { pergunta: 'Dá para colocar piso vinílico na parede e no teto?', resposta: 'Sim, a Formi Art instala piso vinílico no piso, na parede e no teto. [DETALHES DA FORMI ART]' },
-    { pergunta: 'A visita para medir é cobrada?', resposta: '[RESPOSTA DA FORMI ART]' },
-    { pergunta: 'Quanto tempo leva uma instalação?', resposta: '[RESPOSTA DA FORMI ART — ex.: tempo médio de um quarto]' },
-    { pergunta: 'Quais regiões vocês atendem?', resposta: 'São Paulo e [REGIÕES ATENDIDAS].' },
-    { pergunta: 'Quais as formas de pagamento?', resposta: '[RESPOSTA DA FORMI ART]' }
+    { pergunta: 'Vocês fornecem o material ou só a instalação?', resposta: 'Os dois jeitos. Se você já comprou o material, a gente instala. Se ainda não comprou, a Formi Art orça o material junto com a instalação e ajuda a escolher o modelo e a quantidade certa, para não sobrar nem faltar.' },
+    { pergunta: 'Trabalham com quais marcas de rodapé?', resposta: 'Trabalhamos com rodapés da Santa Luzia e de outras marcas do mercado, em várias alturas e acabamentos. Se você já tem uma marca em mente, é só falar no orçamento.' },
+    { pergunta: 'Dá para colocar piso vinílico na parede e no teto?', resposta: 'Dá, sim. O vinílico vai no piso, na parede e no teto, e usar o mesmo material nos três deixa o ambiente com um visual contínuo. A parede ou o teto só precisam estar firmes e nivelados, e isso a gente confere na medição.' },
+    { pergunta: 'A visita para medir é cobrada?', resposta: 'Mande fotos e as medidas aproximadas pelo WhatsApp que já dá para passar uma estimativa. Se precisar da visita técnica para medir, a gente combina com você antes, já explicando como funciona.' },
+    { pergunta: 'Quanto tempo leva uma instalação?', resposta: 'Depende do tamanho do ambiente e do material. Um cômodo costuma ser rápido; obras maiores, com boiserie ou vários ambientes, levam mais tempo. No orçamento você recebe o prazo combinado para a sua obra.' },
+    { pergunta: 'Quais regiões vocês atendem?', resposta: 'Atendemos São Paulo e região. Se a sua obra é em outra cidade, chame no WhatsApp que a gente vê se consegue atender.' },
+    { pergunta: 'Quais as formas de pagamento?', resposta: 'As formas de pagamento são combinadas no orçamento, de acordo com o tamanho da obra. É só perguntar pelo WhatsApp que a gente explica as opções.' },
+    { pergunta: 'A instalação faz muita sujeira?', resposta: 'A gente protege o piso e os móveis antes de começar e deixa o ambiente limpo no final. O corte das peças é feito com cuidado para levantar o mínimo de pó.' }
   ]
 };

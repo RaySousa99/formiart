@@ -99,10 +99,21 @@ final class Banco
         } catch (PDOException $e) {
             $versao = 0; // tabela de ajustes ainda não existe
         }
-        if ($versao >= 4) return;
+        if ($versao >= 5) return;
         self::instalarEsquema();
         if ($versao < 2) self::migrarV2();
         if ($versao < 3) self::migrarV3();
+        if ($versao < 4) self::migrarV4();
+        // v5: perguntas que ainda estavam com a resposta de exemplo [ ... ] recebem a resposta pronta
+        foreach (Conteudo::PERGUNTAS_SITE as [$pg, $resp]) {
+            self::q("UPDATE perguntas SET resposta = ? WHERE pergunta = ? AND resposta LIKE '%[%'", [$resp, $pg]);
+        }
+        self::q('DELETE FROM ajustes WHERE chave = ?', ['esquema']);
+        self::q('INSERT INTO ajustes (chave, valor, atualizado_em) VALUES (?, ?, ?)', ['esquema', '5', self::agora()]);
+    }
+
+    private static function migrarV4(): void
+    {
         // v4: vários pares de antes e depois (antes eram dois "lugares" do site)
         $antes = self::valor("SELECT foto_id FROM lugares WHERE chave = 'antes'");
         $depois = self::valor("SELECT foto_id FROM lugares WHERE chave = 'depois'");
@@ -111,8 +122,6 @@ final class Banco
             self::q('INSERT INTO pares (titulo, antes_id, depois_id, ordem, ativo, criado_em) VALUES (?, ?, ?, 10, 1, ?)', [$titulo, (int) $antes, (int) $depois, self::agora()]);
         }
         self::q("DELETE FROM lugares WHERE chave IN ('antes', 'depois')");
-        self::q('DELETE FROM ajustes WHERE chave = ?', ['esquema']);
-        self::q('INSERT INTO ajustes (chave, valor, atualizado_em) VALUES (?, ?, ?)', ['esquema', '4', self::agora()]);
     }
 
     private static function migrarV3(): void
