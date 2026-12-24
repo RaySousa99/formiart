@@ -28,6 +28,15 @@ Seguranca::cabecalhosPainel();
 if (is_file(FORMI_APP . '/dados/instalado.lock')) Banco::migrar();
 Autenticacao::iniciarSessao();
 
+/** Endereço de um CSS/JS com a versão do arquivo: mudou o arquivo, o navegador busca de novo. */
+function versao(string $caminho): string
+{
+    $arquivo = realpath(__DIR__ . '/' . $caminho);
+    $raiz = realpath(dirname(__DIR__));
+    if ($arquivo === false || $raiz === false || !str_starts_with($arquivo, $raiz) || !preg_match('/\.(css|js)$/', $arquivo)) return $caminho;
+    return $caminho . '?v=' . substr((string) hash_file('sha256', $arquivo), 0, 8);
+}
+
 /** Mensagem que aparece uma vez na próxima tela. */
 function avisar(string $texto, string $tipo = 'ok'): void
 {

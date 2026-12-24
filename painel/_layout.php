@@ -33,15 +33,15 @@ function topo(string $titulo, ?array $usuario, string $ativo = ''): void
   <meta name="robots" content="noindex, nofollow">
   <title><?= e($titulo) ?> · Painel Formi Art</title>
   <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/painel.css">
-  <script src="../js/humano.js" defer></script>
+  <link rel="stylesheet" href="<?= e(versao('assets/painel.css')) ?>">
+  <script src="<?= e(versao('../js/humano.js')) ?>" defer></script>
 <?php if ($ativo === 'conta'): ?>
-  <script src="assets/vendor/qrcode.js" defer></script>
+  <script src="<?= e(versao('assets/vendor/qrcode.js')) ?>" defer></script>
 <?php endif; ?>
 <?php if ($ativo === 'fotos'): ?>
-  <script src="assets/fotos.js" defer></script>
+  <script src="<?= e(versao('assets/fotos.js')) ?>" defer></script>
 <?php endif; ?>
-  <script src="assets/painel.js" defer></script>
+  <script src="<?= e(versao('assets/painel.js')) ?>" defer></script>
 </head>
 <body class="<?= $usuario ? 'com-menu' : 'sem-menu' ?>">
 <?php if ($usuario): ?>
