@@ -1,8 +1,9 @@
-# API pública: só o recebimento de orçamentos e o desafio da prova humana
+# API pública: recebimento de orçamentos, desafio da prova humana
+# e o servidor MCP só de consulta
 Options -Indexes
 <FilesMatch ".*">
   Require all denied
 </FilesMatch>
-<FilesMatch "^(orcamento|desafio)\.php$">
+<FilesMatch "^(orcamento|desafio|mcp)\.php$">
   Require all granted
 </FilesMatch>
