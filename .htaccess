@@ -159,7 +159,7 @@ DirectoryIndex index.html index.php
   AddType application/json .json
   AddType image/webp .webp
   AddType video/mp4 .mp4
-  AddType "text/markdown; charset=utf-8" .md
+  AddType text/markdown .md
   <Files "server-card.json">
     ForceType application/mcp-server-card+json
   </Files>
