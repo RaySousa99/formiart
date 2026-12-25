@@ -98,7 +98,9 @@ DirectoryIndex index.html index.php
   Header always set Cross-Origin-Resource-Policy "same-origin"
   Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains"
   # Só roda código e carrega arquivos do próprio site (bloqueia scripts injetados)
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
+  # Google (Ads/Analytics) e Meta só entram pelos endereços oficiais abaixo, e o js/medicao.js
+  # só os chama depois que o visitante aceita os cookies (sem IDs configurados, nada é chamado)
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://www.googletagmanager.com https://connect.facebook.net; style-src 'self'; img-src 'self' data: blob: https://www.google.com https://www.google.com.br https://googleads.g.doubleclick.net https://www.googletagmanager.com https://*.google-analytics.com https://www.facebook.com; font-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.google.com https://googleads.g.doubleclick.net https://www.facebook.com https://connect.facebook.net; frame-src https://td.doubleclick.net https://www.googletagmanager.com; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
   # Pede às IAs que não usem o conteúdo para treino (padrões noai e TDMRep)
   Header always set X-Robots-Tag "noai, noimageai"
   Header always set tdm-reservation "1"

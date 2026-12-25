@@ -12,5 +12,17 @@ window.FORMI_CONFIG = {
   // Instagram (sem @)
   instagram: 'formi_art',
 
-  mensagemPadrao: 'Olá, Formi Art! Vi o site e queria um orçamento.'
+  mensagemPadrao: 'Olá, Formi Art! Vi o site e queria um orçamento.',
+
+  // Medição dos anúncios. Vazio = desligado (nenhum script de fora é carregado
+  // e o aviso de cookies não aparece). Preencha com os IDs das contas:
+  medicao: {
+    googleAds: '',        // ex.: 'AW-123456789'          (Google Ads › Ferramentas › Conversões)
+    ga4: '',              // ex.: 'G-ABC123XYZ'           (Google Analytics, opcional)
+    metaPixel: '',        // ex.: '123456789012345'       (Meta › Gerenciador de Eventos)
+    conversoes: {
+      whatsapp: '',       // ex.: 'AW-123456789/AbCdEfGh' (conversão "Clique no WhatsApp")
+      formulario: ''      // ex.: 'AW-123456789/IjKlMnOp' (conversão "Pedido de orçamento")
+    }
+  }
 };

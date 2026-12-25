@@ -8,7 +8,7 @@ description: "Termos de uso do site da Formi Art e como tratamos os dados enviad
 
 # Termos de uso e privacidade
 
-Esta página explica as regras de uso do site formiart.com.br e o que acontece com os dados que você envia no pedido de orçamento. Última atualização: 24 de dezembro de 2026.
+Esta página explica as regras de uso do site formiart.com.br e o que acontece com os dados que você envia no pedido de orçamento. Última atualização: 25 de dezembro de 2026.
 
 ## Quais dados recebemos
 
@@ -22,9 +22,13 @@ Apenas para responder o seu pedido e combinar o orçamento. Não vendemos, não 
 
 Os dados do pedido ficam guardados de forma cifrada, e só os administradores da Formi Art conseguem ler, num painel protegido por senha e verificação em duas etapas.
 
-## Cookies e rastreamento
+## Cookies e medição dos anúncios
 
-O site público não usa cookies de rastreamento, anúncios nem ferramentas de análise de visitas. Cookies são usados só no painel dos administradores, para manter o acesso deles.
+A Formi Art pode anunciar no Google e no Instagram/Facebook. Para saber quais anúncios trazem pedidos de orçamento, o site pode usar cookies de medição do Google (Google Ads e Google Analytics) e da Meta (Pixel). Eles só são ativados **se você clicar em "Aceitar"** no aviso de cookies; se recusar, nenhum deles é carregado. Você pode mudar a escolha a qualquer momento em "Preferências de cookies", no rodapé.
+
+Com a medição aceita, o Google e a Meta registram a visita e se você clicou no WhatsApp ou enviou o pedido de orçamento. O conteúdo do formulário (nome, telefone, mensagem) não é enviado a eles. Esses dados seguem as políticas de privacidade do Google e da Meta.
+
+Fora isso, cookies são usados só no painel dos administradores, para manter o acesso deles.
 
 ## Seus direitos (LGPD)
 

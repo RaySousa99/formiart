@@ -93,6 +93,8 @@
     linhas.push('*Serviços:* ' + servicos.join(', '));
     if (mensagem) linhas.push('*Sobre o ambiente:* ' + mensagem);
     url = linkWhatsApp(linhas.join('\n'));
+    // Avisa a medição dos anúncios (js/medicao.js), se ela estiver ligada e aceita
+    try { document.dispatchEvent(new CustomEvent('formi:orcamento')); } catch (err) { /* navegador antigo */ }
     if (!url) return falhar('O WhatsApp da empresa não está configurado.');
 
     window.open(url, '_blank', 'noopener');

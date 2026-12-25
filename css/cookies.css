@@ -1,0 +1,11 @@
+/* Aviso de cookies (só aparece se a medição dos anúncios estiver ligada) */
+.cookies { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 90; max-width: 720px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; padding: 18px 20px; background: var(--tinta); color: var(--gesso); border-radius: 18px; box-shadow: 0 20px 50px -20px rgba(0, 0, 0, .6); }
+.cookies__texto { flex: 1 1 320px; margin: 0; font-size: 15px; line-height: 1.5; }
+.cookies__texto a { color: var(--laranja-claro, #F5A06B); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.cookies__acoes { display: flex; gap: 10px; }
+.cookies__btn { min-height: 44px; padding: 0 20px; }
+.cookies .btn--linha { color: var(--gesso); border-color: rgba(255, 255, 255, .5); }
+.cookies .btn--linha:hover { background: var(--gesso); color: var(--tinta); }
+.footer__cookies { background: none; border: 0; padding: 0; font: inherit; color: rgba(255, 255, 255, .78); font-weight: 600; cursor: pointer; }
+.footer__cookies:hover { color: var(--laranja); }
+@media (max-width: 560px) { .cookies { left: 10px; right: 10px; bottom: 10px; } .cookies__acoes { width: 100%; } .cookies__btn { flex: 1; } }
