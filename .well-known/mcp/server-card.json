@@ -5,16 +5,70 @@
   "title": "Formi Art",
   "description": "Consulta da Formi Art: serviços, obras, perguntas e contato para orçamento em São Paulo.",
   "websiteUrl": "https://formiart.com.br/",
+  "serverInfo": {
+    "name": "br.com.formiart/site",
+    "title": "Formi Art",
+    "version": "1.0.0"
+  },
+  "protocolVersion": "2025-11-25",
+  "supportedProtocolVersions": [
+    "2025-11-25",
+    "2025-06-18",
+    "2025-03-26"
+  ],
+  "endpoint": "https://formiart.com.br/mcp",
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://formiart.com.br/mcp"
+  },
   "remotes": [
     {
       "type": "streamable-http",
       "url": "https://formiart.com.br/mcp"
     }
   ],
-  "supportedProtocolVersions": [
-    "2025-11-25",
-    "2025-06-18",
-    "2025-03-26"
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    }
+  },
+  "authentication": {
+    "required": false,
+    "schemes": []
+  },
+  "tools": [
+    {
+      "name": "listar_servicos",
+      "title": "Serviços da Formi Art",
+      "description": "Lista os serviços de instalação da Formi Art, com um resumo e a página de cada um.",
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "listar_obras",
+      "title": "Obras da Formi Art",
+      "description": "Lista obras já feitas (título, tipo de serviço e foto). Filtro opcional por categoria: rodape, ripado, vinilico ou boiserie.",
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "perguntas_frequentes",
+      "title": "Perguntas frequentes",
+      "description": "Perguntas frequentes com as respostas (material, visita, prazo, regiões, pagamento).",
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "contato_para_orcamento",
+      "title": "Contato para orçamento",
+      "description": "Link do WhatsApp com mensagem pronta, Instagram e região atendida. Não envia nada.",
+      "annotations": {
+        "readOnlyHint": true
+      }
+    }
   ],
   "icons": [
     {
