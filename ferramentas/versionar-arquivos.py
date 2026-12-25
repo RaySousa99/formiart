@@ -13,7 +13,7 @@ A marca são os 8 primeiros caracteres do SHA-256 do arquivo.
 import hashlib, pathlib, re
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
-PADRAO = re.compile(r'((?:href|src)=")((?:css|js)/[a-z0-9_\-]+\.(?:css|js))(?:\?v=[0-9a-f]+)?(")')
+PADRAO = re.compile(r'((?:href|src)="/?)((?:css|js)/[a-z0-9_\-]+\.(?:css|js))(?:\?v=[0-9a-f]+)?(")')
 
 def marca(caminho: str) -> str:
     return hashlib.sha256((RAIZ / caminho).read_bytes()).hexdigest()[:8]

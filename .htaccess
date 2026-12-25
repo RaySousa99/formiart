@@ -10,7 +10,15 @@ DirectoryIndex index.html index.php
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
-  # 1) Sempre HTTPS
+  # 1) Endereço único: www vai para o domínio sem www (com HTTPS, num salto só)
+  RewriteCond %{HTTP_HOST} ^www\.formiart\.com\.br$ [NC]
+  RewriteRule ^ https://formiart.com.br%{REQUEST_URI} [L,R=301]
+
+  # /index.html digitado vai para a raiz (a página oficial é "/")
+  RewriteCond %{THE_REQUEST} \s/index\.html[\s?]
+  RewriteRule ^index\.html$ / [L,R=301]
+
+  # Sempre HTTPS
   RewriteCond %{HTTPS} !=on
   RewriteCond %{HTTP:X-Forwarded-Proto} !https
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
@@ -115,7 +123,7 @@ DirectoryIndex index.html index.php
     Header always set Vary "Accept"
   </FilesMatch>
   <FilesMatch "^index\.html$">
-    Header set Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", </markdown/index.md>; rel=\"alternate\"; type=\"text/markdown\""
+    Header set Link '</llms.txt>; rel="describedby"; type="text/plain", </markdown/index.md>; rel="alternate"; type="text/markdown"'
   </FilesMatch>
 
   # Cartão do servidor MCP e catálogo de IA: leitura de qualquer origem, cache de 1 hora
@@ -159,5 +167,5 @@ DirectoryIndex index.html index.php
 </IfModule>
 
 ErrorDocument 403 "Acesso negado."
-ErrorDocument 404 "Página não encontrada."
+ErrorDocument 404 /404.html
 ErrorDocument 405 "Método não permitido."

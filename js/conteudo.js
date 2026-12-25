@@ -83,7 +83,7 @@
   }
 
   if (!window.fetch || location.protocol === 'file:') return;
-  fetch('conteudo.json', { cache: 'no-cache', credentials: 'omit' })
+  fetch('/conteudo.json', { cache: 'no-cache', credentials: 'omit' })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(aplicar)
     .catch(function () {});

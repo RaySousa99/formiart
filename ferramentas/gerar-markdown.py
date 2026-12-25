@@ -104,7 +104,7 @@ def main():
     SAIDA.mkdir(exist_ok=True)
     obras, faq = dados_do_site()
     perguntas = '\n\n'.join(f'### {q}\n\n{r}' for q, r in faq)
-    paginas = sorted(p for p in RAIZ.glob('*.html'))
+    paginas = sorted(p for p in RAIZ.glob('*.html') if p.stem != '404')
     for pg in paginas:
         md = converter(pg)
         cat = next((c for c, f in CATEGORIA.items() if f == pg.name), None)
