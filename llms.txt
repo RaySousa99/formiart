@@ -1,6 +1,6 @@
 # Formi Art
 
-> Instalações especiais em São Paulo e região: rodapés, roda-teto, ripados, piso vinílico (piso, parede e teto), laminados e boiseries. Orçamento pelo WhatsApp (11) 97675-6998 ou Instagram @formi_art.
+> Instalações especiais em São Paulo, Santo André, São Bernardo do Campo, São Caetano do Sul e outras cidades do ABC e da Grande SP: rodapés, roda-teto, ripados, piso vinílico (piso, parede e teto), laminados e boiseries. Orçamento pelo WhatsApp (11) 97675-6998 ou Instagram @formi_art.
 
 O conteúdo pode ser lido e citado por buscadores e assistentes de IA para responder perguntas. Não pode ser usado para treinar modelos (Content-Signal: ai-train=no). Cada página tem versão em Markdown: troque .html por .md em https://formiart.com.br/markdown/ ou peça com "Accept: text/markdown".
 
@@ -17,6 +17,22 @@ Servidor MCP só de consulta (Streamable HTTP): https://formiart.com.br/mcp — 
 ## Obras
 
 - [Todas as obras](https://formiart.com.br/obras.html): fotos de rodapés, ripados, piso vinílico e boiseries instalados.
+
+## Onde atendemos
+
+- [Onde atendemos](https://formiart.com.br/onde-atendemos.html): cidades atendidas.
+- [Rodapés, piso vinílico e boiseries em Santo André](https://formiart.com.br/atendimento-santo-andre.html): Instalação de rodapés, roda-teto, ripados, piso vinílico, laminados e boiseries em Santo André. Mande fotos e medidas pelo WhatsApp e receba seu orçamento.
+- [Rodapés, piso vinílico e boiseries em São Bernardo do Campo](https://formiart.com.br/atendimento-sao-bernardo-do-campo.html): Instalação de rodapés, roda-teto, ripados, piso vinílico, laminados e boiseries em São Bernardo do Campo. Mande fotos e medidas pelo WhatsApp e receba seu orçamento.
+- [Rodapés, piso vinílico e boiseries em São Caetano do Sul](https://formiart.com.br/atendimento-sao-caetano-do-sul.html): Instalação de rodapés, roda-teto, ripados, piso vinílico, laminados e boiseries em São Caetano do Sul. Mande fotos e medidas pelo WhatsApp e receba seu orçamento.
+- [Rodapés, piso vinílico e boiseries em São Paulo](https://formiart.com.br/atendimento-sao-paulo.html): Instalação de rodapés, roda-teto, ripados, piso vinílico, laminados e boiseries em São Paulo. Mande fotos e medidas pelo WhatsApp e receba seu orçamento.
+
+## Guias
+
+- [Guias](https://formiart.com.br/guias.html): dúvidas comuns antes de contratar.
+- [Boiserie: como escolher o desenho da parede](https://formiart.com.br/guia-boiserie-como-escolher-o-desenho.html): Como planejar a boiserie: tamanho dos quadros, meia parede ou parede inteira, tomadas, portas e combinação com rodapé e roda-teto.
+- [Como pedir orçamento de instalação: fotos e medidas](https://formiart.com.br/guia-como-pedir-orcamento-de-instalacao.html): Quais fotos e medidas mandar para receber o orçamento de rodapé, piso vinílico, ripado ou boiserie mais rápido pelo WhatsApp.
+- [Piso vinílico na parede e no teto: como funciona](https://formiart.com.br/guia-piso-vinilico-na-parede-e-no-teto.html): Dá para usar piso vinílico na parede e no teto. Veja onde fica bem, o que a superfície precisa ter e os cuidados na instalação.
+- [Rodapé de poliestireno, MDF ou madeira: qual escolher](https://formiart.com.br/guia-rodape-poliestireno-mdf-ou-madeira.html): Diferenças entre rodapé de poliestireno, MDF e madeira: umidade, cupim, pintura e acabamento. Veja qual combina com cada ambiente.
 
 ## Empresa
 

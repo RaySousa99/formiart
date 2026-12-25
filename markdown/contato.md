@@ -20,7 +20,7 @@ O jeito mais rápido de pedir orçamento é pelo WhatsApp: mande fotos do ambien
 
 ### Região atendida
 
-São Paulo e região. Se a sua obra é em outra cidade, chame no WhatsApp que a gente vê se consegue atender.
+São Paulo, Santo André, São Bernardo do Campo, São Caetano do Sul e outras cidades do ABC e da Grande SP. Veja [onde atendemos](https://formiart.com.br/onde-atendemos.html).
 
 ### Formulário
 

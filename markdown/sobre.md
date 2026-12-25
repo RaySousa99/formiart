@@ -8,7 +8,7 @@ description: "Conheça a Formi Art: instalação de rodapés, roda-teto, ripados
 
 # Sobre a Formi Art
 
-A Formi Art faz instalações especiais de acabamento: rodapés, roda-teto, ripados, piso vinílico no piso, na parede e no teto, laminados e boiseries. Atendemos São Paulo e região.
+A Formi Art faz instalações especiais de acabamento: rodapés, roda-teto, ripados, piso vinílico no piso, na parede e no teto, laminados e boiseries. Atendemos São Paulo e o ABC ([veja as cidades](https://formiart.com.br/onde-atendemos.html)).
 
 ## O que a gente faz
 

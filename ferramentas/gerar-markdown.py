@@ -118,11 +118,14 @@ def main():
     def resumo(nome):
         t = (RAIZ / nome).read_text(encoding='utf-8')
         return html.unescape(re.search(r'<meta name="description" content="([^"]*)"', t).group(1))
+    def titulo_de(nome):
+        t = (RAIZ / nome).read_text(encoding='utf-8')
+        return html.unescape(re.search(r'<h1[^>]*>([^<]*)</h1>', t).group(1)).strip()
     servicos = [('rodapes.html', 'Rodapés'), ('roda-teto.html', 'Roda-teto'), ('ripados.html', 'Ripados'),
                 ('piso-vinilico.html', 'Piso vinílico e laminado'), ('boiseries.html', 'Boiseries')]
     llms = f"""# Formi Art
 
-> Instalações especiais em São Paulo e região: rodapés, roda-teto, ripados, piso vinílico (piso, parede e teto), laminados e boiseries. Orçamento pelo WhatsApp (11) 97675-6998 ou Instagram @formi_art.
+> Instalações especiais em São Paulo, Santo André, São Bernardo do Campo, São Caetano do Sul e outras cidades do ABC e da Grande SP: rodapés, roda-teto, ripados, piso vinílico (piso, parede e teto), laminados e boiseries. Orçamento pelo WhatsApp (11) 97675-6998 ou Instagram @formi_art.
 
 O conteúdo pode ser lido e citado por buscadores e assistentes de IA para responder perguntas. Não pode ser usado para treinar modelos (Content-Signal: ai-train=no). Cada página tem versão em Markdown: troque .html por .md em {SITE}markdown/ ou peça com "Accept: text/markdown".
 
@@ -135,6 +138,16 @@ Servidor MCP só de consulta (Streamable HTTP): {SITE}mcp — cartão em {SITE}.
 ## Obras
 
 - [Todas as obras]({SITE}obras.html): fotos de rodapés, ripados, piso vinílico e boiseries instalados.
+
+## Onde atendemos
+
+- [Onde atendemos]({SITE}onde-atendemos.html): cidades atendidas.
+""" + '\n'.join(f'- [{titulo_de(p.name)}]({SITE}{p.name}): {resumo(p.name)}' for p in sorted(RAIZ.glob('atendimento-*.html'))) + f"""
+
+## Guias
+
+- [Guias]({SITE}guias.html): dúvidas comuns antes de contratar.
+""" + '\n'.join(f'- [{titulo_de(p.name)}]({SITE}{p.name}): {resumo(p.name)}' for p in sorted(RAIZ.glob('guia-*.html'))) + f"""
 
 ## Empresa
 

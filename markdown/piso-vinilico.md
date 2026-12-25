@@ -75,6 +75,8 @@ A gente protege o piso e os móveis antes de começar e deixa o ambiente limpo n
 
 Quer piso vinílico e laminado na sua casa ou empresa? Mande fotos e medidas pelo WhatsApp que a gente responde com o orçamento.
 
+Atendemos [São Paulo](https://formiart.com.br/atendimento-sao-paulo.html), [Santo André](https://formiart.com.br/atendimento-santo-andre.html), [São Bernardo do Campo](https://formiart.com.br/atendimento-sao-bernardo-do-campo.html) e [São Caetano do Sul](https://formiart.com.br/atendimento-sao-caetano-do-sul.html), além de outras cidades do ABC e da Grande SP. [Onde atendemos](https://formiart.com.br/onde-atendemos.html)
+
 ## Outros serviços da Formi Art
 
 - [Rodapés](https://formiart.com.br/rodapes.html)
